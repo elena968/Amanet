@@ -262,5 +262,332 @@ class AmanetApiTests(unittest.TestCase):
         ctx.exception.close()
 
 
+class FakeAIService:
+    """Deterministic stand-in for the VEZILKA gateway in tests."""
+
+    available = True
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str]] = []
+
+    def status(self) -> dict:
+        return {
+            "available": True,
+            "model": "fake-ai",
+            "embedding_model": "fake-embed",
+            "base_url": "http://fake",
+            "error": "",
+        }
+
+    def transcribe(self, payload: bytes, filename: str, language: str = "mk") -> dict:
+        self.calls.append(("transcribe", filename))
+        return {"text": f"Transcript of {filename} ({language})", "language": language}
+
+    def ocr(self, payload: bytes, filename: str, instruction: str | None = None) -> str:
+        self.calls.append(("ocr", filename))
+        return f"Handwritten text found in {filename}"
+
+    def embed(self, texts: list[str], **_: object) -> list[list[float]]:
+        self.calls.append(("embed", str(len(texts))))
+        return [[1.0, 0.0, 0.0] for _ in texts]
+
+    def draft_entry(self, source_text: str, *, hint: str = "") -> dict:
+        self.calls.append(("draft", source_text[:20]))
+        return {
+            "title": "AI title",
+            "title_mk": "AI наслов",
+            "village": "Trpejca",
+            "village_mk": "Трпејца",
+            "region": "southwest",
+            "lat": 40.9606,
+            "lng": 20.7836,
+            "era": "1950s",
+            "era_mk": "1950-ти",
+            "category": "oral_history",
+            "description": "An English description.",
+            "description_mk": "Македонски опис.",
+            "past_note": "",
+            "past_note_mk": "",
+        }
+
+    def enrich_entry(self, entry: dict) -> dict:
+        self.calls.append(("enrich", str(entry.get("id", ""))))
+        return {"title": "English title", "description": "English description."}
+
+    def speak(self, text: str, **_: object) -> bytes:
+        self.calls.append(("speak", text[:20]))
+        return b"RIFF" + b"0" * 64
+
+    def generate_image(self, prompt: str, **_: object) -> tuple[bytes, str]:
+        self.calls.append(("image", prompt[:20]))
+        return b"\x89PNG\r\n\x1a\n" + b"0" * 32, ".png"
+
+
+class AmanetAiTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp_dir = tempfile.TemporaryDirectory()
+        tmp_path = Path(self.tmp_dir.name)
+        self.db_path = tmp_path / "test_ai.db"
+        self.uploads_dir = tmp_path / "uploads"
+        self.ai_cache_dir = tmp_path / "ai-cache"
+        self.fake_ai = FakeAIService()
+        self.server = create_server(
+            host="127.0.0.1",
+            port=0,
+            db_path=self.db_path,
+            uploads_dir=self.uploads_dir,
+            static_dir=Path(__file__).resolve().parent.parent / "static",
+            ai_cache_dir=self.ai_cache_dir,
+            ai_service=self.fake_ai,
+            seed=True,
+        )
+        self.port = self.server.server_address[1]
+        self.base_url = f"http://127.0.0.1:{self.port}"
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+
+    def tearDown(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
+        self.tmp_dir.cleanup()
+
+    def _get_json(self, path: str) -> tuple[int, dict]:
+        with urlopen(f"{self.base_url}{path}") as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+
+    def _post_multipart(self, path: str, fields: dict, files: list) -> dict:
+        ctype, body = build_multipart_payload(fields=fields, files=files)
+        req = Request(
+            f"{self.base_url}{path}",
+            data=body,
+            headers={"Content-Type": ctype},
+            method="POST",
+        )
+        with urlopen(req) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def test_ai_status_and_draft(self) -> None:
+        status, payload = self._get_json("/api/ai/status")
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["available"])
+        self.assertTrue(payload["features"]["transcribe"])
+        self.assertTrue(payload["features"]["ocr"])
+
+        req = Request(
+            f"{self.base_url}/api/ai/draft",
+            data=json.dumps({"text": "Мојот дедо беше рибар во Трпејца."}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req) as resp:
+            draft = json.loads(resp.read().decode("utf-8"))["draft"]
+        self.assertEqual(draft["village_mk"], "Трпејца")
+        self.assertTrue(draft["title_mk"])
+
+    def test_audio_is_transcribed_and_flagged_image_is_ocrd(self) -> None:
+        audio = b"fake-webm-audio-bytes"
+        photo_with_text = b"\xff\xd8\xff\xe0JFIF-document\xff\xd9"
+        plain_photo = b"\xff\xd8\xff\xe0JFIF-plain\xff\xd9"
+        created = self._post_multipart(
+            "/api/entries",
+            fields={
+                "title": "Trpejca fishing memory",
+                "village": "Trpejca",
+                "region": "southwest",
+                "lat": "40.9606",
+                "lng": "20.7836",
+                "era": "1950s",
+                "category": "oral_history",
+                "description": "Fishing life on Lake Ohrid.",
+                "ocr_media": json.dumps(["old-document.jpg"]),
+            },
+            files=[
+                ("files", "grandfather-story.webm", "audio/webm", audio),
+                ("files", "old-document.jpg", "image/jpeg", photo_with_text),
+                ("files", "harbour.jpg", "image/jpeg", plain_photo),
+            ],
+        )
+        entry = created["entry"]
+        self.assertEqual(created["ai"]["transcribed"], 1)
+        self.assertEqual(created["ai"]["ocr"], 1)
+
+        media_by_name = {m["original_name"]: m for m in entry["media"]}
+        self.assertIn("Transcript of grandfather-story.webm", media_by_name["grandfather-story.webm"]["text_content"])
+        self.assertIn(
+            "Handwritten text found in old-document.jpg",
+            media_by_name["old-document.jpg"]["text_content"],
+        )
+        # Images without the "contains text" flag are never sent to OCR.
+        self.assertEqual(media_by_name["harbour.jpg"]["text_content"], "")
+        self.assertNotIn(("ocr", "harbour.jpg"), self.fake_ai.calls)
+
+        # Transcribed media text is searchable through the normal keyword search.
+        _, found = self._get_json("/api/entries?status=all&q=grandfather-story")
+        ids = [item["id"] for item in found["entries"]]
+        self.assertIn(entry["id"], ids)
+
+    def test_semantic_search_ranks_and_caches_embeddings(self) -> None:
+        status, payload = self._get_json("/api/search?q=fishing&limit=3")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["mode"], "semantic")
+        self.assertGreaterEqual(len(payload["entries"]), 1)
+        self.assertIn("score", payload["entries"][0])
+        # A second query reuses cached entry embeddings (one embed call per query).
+        self._get_json("/api/search?q=fishing%20boats&limit=2")
+        embed_calls = [call for call in self.fake_ai.calls if call[0] == "embed"]
+        self.assertEqual(len(embed_calls), 3)
+
+    def test_narrate_and_reconstruct_cache_files(self) -> None:
+        req = Request(
+            f"{self.base_url}/api/ai/narrate",
+            data=json.dumps({"entry_id": 1, "lang": "mk"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req) as resp:
+            narration = json.loads(resp.read().decode("utf-8"))
+        self.assertTrue(narration["url"].startswith("/ai-cache/"))
+        with urlopen(f"{self.base_url}{narration['url']}") as audio_resp:
+            self.assertEqual(audio_resp.status, 200)
+            self.assertTrue(audio_resp.read().startswith(b"RIFF"))
+
+        req = Request(
+            f"{self.base_url}/api/ai/reconstruct",
+            data=json.dumps({"entry_id": 1}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req) as resp:
+            image = json.loads(resp.read().decode("utf-8"))
+        with urlopen(f"{self.base_url}{image['url']}") as image_resp:
+            self.assertEqual(image_resp.status, 200)
+            self.assertTrue(image_resp.read().startswith(b"\x89PNG"))
+        self.assertEqual(len([c for c in self.fake_ai.calls if c[0] == "image"]), 1)
+
+    def test_direct_transcribe_and_ocr_endpoints(self) -> None:
+        stt = self._post_multipart(
+            "/api/ai/transcribe",
+            fields={"language": "mk"},
+            files=[("file", "trpejca.mp3", "audio/mpeg", b"ID3-fake-mp3")],
+        )
+        self.assertEqual(stt["language"], "mk")
+        self.assertIn("Transcript of trpejca.mp3", stt["text"])
+
+        ocr = self._post_multipart(
+            "/api/ai/ocr",
+            fields={},
+            files=[("file", "letter.webp", "image/webp", b"RIFF-webp-bytes")],
+        )
+        self.assertIn("Handwritten text found in letter.webp", ocr["text"])
+
+        # Reject wrong file types cleanly
+        ctype, body = build_multipart_payload(
+            fields={},
+            files=[("file", "photo.jpg", "image/jpeg", b"fake-jpeg")],
+        )
+        bad_stt = Request(
+            f"{self.base_url}/api/ai/transcribe",
+            data=body,
+            headers={"Content-Type": ctype},
+            method="POST",
+        )
+        with self.assertRaises(HTTPError) as ctx:
+            urlopen(bad_stt)
+        self.assertEqual(ctx.exception.code, 400)
+        ctx.exception.close()
+
+    def test_ai_service_ocr_and_transcribe_payload_shapes(self) -> None:
+        from ai import AIService
+
+        service = AIService(api_key="sk-test-key-1234567890")
+        captured_json: list[tuple[str, dict]] = []
+        captured_raw: list[tuple[str, str, bytes]] = []
+
+        def fake_post_json(path: str, payload: dict, **_: object) -> dict:
+            captured_json.append((path, payload))
+            return {"choices": [{"message": {"content": "Извлечен текст"}}]}
+
+        def fake_send(path: str, data: bytes, content_type: str, **_: object) -> bytes:
+            captured_raw.append((path, content_type, data))
+            return json.dumps({"text": "Транскрипт од Трпејца"}).encode("utf-8")
+
+        service._post_json = fake_post_json  # type: ignore[method-assign]
+        service._send = fake_send  # type: ignore[method-assign]
+
+        ocr_text = service.ocr(b"fake-webp", "scan.webp")
+        self.assertEqual(ocr_text, "Извлечен текст")
+        ocr_path, ocr_payload = captured_json[0]
+        self.assertEqual(ocr_path, "/chat/completions")
+        self.assertEqual(ocr_payload["model"], "dots.mocr")
+        self.assertEqual(ocr_payload["temperature"], 0)
+        self.assertEqual(ocr_payload["max_tokens"], 2000)
+        self.assertNotIn("chat_template_kwargs", ocr_payload)
+        self.assertEqual(len(ocr_payload["messages"]), 1)
+        self.assertEqual(ocr_payload["messages"][0]["role"], "user")
+        self.assertTrue(
+            ocr_payload["messages"][0]["content"][0]["image_url"]["url"].startswith(
+                "data:image/webp;base64,"
+            )
+        )
+
+        stt_res = service.transcribe(b"fake-mp3", "trpejca.mp3", language="mk")
+        self.assertEqual(stt_res["text"], "Транскрипт од Трпејца")
+        stt_path, stt_ctype, stt_body = captured_raw[0]
+        self.assertEqual(stt_path, "/audio/transcriptions")
+        self.assertIn("multipart/form-data", stt_ctype)
+        self.assertIn(b'name="model"\r\n\r\nwhisper', stt_body)
+        self.assertIn(b'name="language"\r\n\r\nmk', stt_body)
+
+        service.transcribe(b"fake-mp3", "trpejca.mp3", language="auto")
+        self.assertNotIn(b'name="language"', captured_raw[1][2])
+
+    def test_direct_publish_saves_files_and_reuses_pre_transcripts(self) -> None:
+        created = self._post_multipart(
+            "/api/entries",
+            fields={
+                "title": "Direct Bitola Tale",
+                "village": "Bitola",
+                "region": "pelagonia",
+                "lat": "41.0314",
+                "lng": "21.3347",
+                "era": "1950s",
+                "category": "audio_oral",
+                "description": "Direct submission from the site.",
+                "publish_now": "1",
+                "ocr_media": json.dumps(["note.jpg"]),
+                "pre_transcripts": json.dumps(
+                    {
+                        "story.mp3": "Pre-transcribed Macedonian audio",
+                        "note.jpg": "Pre-extracted document text",
+                    }
+                ),
+            },
+            files=[
+                ("files", "story.mp3", "audio/mpeg", b"ID3-fake-mp3"),
+                ("files", "note.jpg", "image/jpeg", b"\xff\xd8\xff\xe0JFIF\xff\xd9"),
+            ],
+        )
+        entry = created["entry"]
+        self.assertEqual(entry["status"], "approved")
+        self.assertEqual(created["ai"]["transcribed"], 1)
+        self.assertEqual(created["ai"]["ocr"], 1)
+        # Pre-transcripts were reused without extra AI gateway calls.
+        self.assertEqual([c for c in self.fake_ai.calls if c[0] in {"transcribe", "ocr"}], [])
+
+        # Entry is immediately visible in approved feed & saved as JSON + transcript files.
+        _, approved = self._get_json("/api/entries?status=approved&q=Direct%20Bitola%20Tale")
+        self.assertEqual(len(approved["entries"]), 1)
+
+        submissions_dir = self.db_path.parent / "submissions"
+        entry_json = submissions_dir / f"entry-{entry['id']}.json"
+        transcript_txt = submissions_dir / f"entry-{entry['id']}-transcript.txt"
+        self.assertTrue(entry_json.is_file())
+        self.assertTrue(transcript_txt.is_file())
+        txt_content = transcript_txt.read_text(encoding="utf-8")
+        self.assertIn("Pre-transcribed Macedonian audio", txt_content)
+        self.assertIn("Pre-extracted document text", txt_content)
+
+
 if __name__ == "__main__":
     unittest.main()

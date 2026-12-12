@@ -1,34 +1,39 @@
+"""CLI helper for image transcription (OCR) using Amanet's VEZILKA AIService."""
+
+from __future__ import annotations
+
+import argparse
 import sys
-sys.stdout.reconfigure(encoding="utf-8")
+from pathlib import Path
 
-from openai import OpenAI
-import base64
+from ai import AIService
+from server import BASE_DIR, _load_dotenv
 
-client = OpenAI(
-    base_url="https://litellm.vezilka.ai/v1",
-    api_key="sk-d4C-HTc-t91RepfKZrnVzw",
-)
 
-path = r"D:\Produktivno\Vezilka 26\test.jpg"
-image = base64.b64encode(open(path, "rb").read()).decode()
-url = f"data:image/jpeg;base64,{image}"
+def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
 
-reply = client.chat.completions.create(
-    model="dots.mocr",
-    temperature=0,
-    max_tokens=2000,
-    messages=[{
-        "role": "user",
-        "content": [
-            {"type": "image_url", "image_url": {"url": url}},
-            {"type": "text", "text": "Extract the text content from this image."},
-        ],
-    }],
-)
+    parser = argparse.ArgumentParser(description="Extract text from an image using dots.mocr.")
+    parser.add_argument("image_path", help="Path to the image file (JPG, PNG, WEBP).")
+    parser.add_argument("-o", "--out", help="Optional output .txt file path.")
+    parser.add_argument("-p", "--prompt", help="Optional custom OCR instruction.")
+    args = parser.parse_args(argv)
 
-text = reply.choices[0].message.content
+    _load_dotenv(BASE_DIR / ".env")
+    service = AIService.from_env()
 
-with open(r"D:\Produktivno\Vezilka 26\result.txt", "w", encoding="utf-8") as f:
-    f.write(text)
+    src = Path(args.image_path)
+    text = service.ocr(src.read_bytes(), src.name, instruction=args.prompt)
 
-print("Saved to result.txt, characters:", len(text))
+    if args.out:
+        out_path = Path(args.out)
+        out_path.write_text(text, encoding="utf-8")
+        print(f"Saved to {out_path}, characters: {len(text)}")
+    else:
+        print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

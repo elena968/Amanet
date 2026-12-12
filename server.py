@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 import mimetypes
 import os
 import re
@@ -17,13 +19,54 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
 
+from ai import (
+    AIService,
+    AIServiceError,
+    EMBEDDING_MODEL,
+    cosine,
+    narration_script,
+    reconstruction_prompt,
+)
+
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 DATA_DIR = BASE_DIR / "data"
 UPLOADS_DIR = BASE_DIR / "uploads"
 DEFAULT_DB_PATH = DATA_DIR / "amanet.db"
+AI_CACHE_DIR = DATA_DIR / "ai-cache"
+
+
+def _load_dotenv(path: Path) -> None:
+    """Load a simple KEY=VALUE .env file without overriding real env vars."""
+    if not path.is_file():
+        return
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[len("export ") :]
+        key, sep, value = line.partition("=")
+        if not sep:
+            continue
+        key = key.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] in {'"', "'"} and value[-1] == value[0]:
+            value = value[1:-1]
+        else:
+            value = re.split(r"\s+#", value, 1)[0].strip()
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+_load_dotenv(BASE_DIR / ".env")
 
 MAX_UPLOAD_BYTES = 60 * 1024 * 1024  # 60 MB per submission
+MAX_AI_MEDIA_BYTES = 24 * 1024 * 1024  # gateway-friendly limit for ASR/OCR
 
 ALLOWED_MEDIA_EXTENSIONS = {
     ".jpg": "image",
@@ -37,6 +80,8 @@ ALLOWED_MEDIA_EXTENSIONS = {
     ".ogg": "audio",
     ".m4a": "audio",
     ".aac": "audio",
+    ".flac": "audio",
+    ".opus": "audio",
     ".mp4": "video",
     ".webm": "video",
     ".mov": "video",
@@ -454,6 +499,15 @@ def init_db(db_path: Path, seed: bool = True) -> None:
                 FOREIGN KEY (entry_id) REFERENCES entries(id) ON DELETE CASCADE,
                 FOREIGN KEY (contribution_id) REFERENCES contributions(id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS entry_embeddings (
+                entry_id INTEGER PRIMARY KEY,
+                model TEXT NOT NULL,
+                source_hash TEXT NOT NULL,
+                vector TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY (entry_id) REFERENCES entries(id) ON DELETE CASCADE
+            );
             """
         )
 
@@ -475,6 +529,7 @@ def init_db(db_path: Path, seed: bool = True) -> None:
             {
                 "caption_mk": "TEXT NOT NULL DEFAULT ''",
                 "contribution_id": "INTEGER",
+                "text_content": "TEXT NOT NULL DEFAULT ''",
             },
         )
 
@@ -597,10 +652,12 @@ def fetch_entries(
                 "(title LIKE ? OR title_mk LIKE ? OR village LIKE ? OR village_mk LIKE ? "
                 "OR description LIKE ? OR description_mk LIKE ? OR past_note LIKE ? "
                 "OR past_note_mk LIKE ? OR contributor_name LIKE ? OR contributor_name_mk LIKE ? "
+                "OR EXISTS (SELECT 1 FROM media_items m2 WHERE m2.entry_id = entries.id "
+                "AND (m2.text_content LIKE ? OR m2.caption LIKE ?)) "
                 "OR EXISTS (SELECT 1 FROM contributions c WHERE c.entry_id = entries.id "
                 "AND c.status = 'approved' AND (c.note LIKE ? OR c.past_note LIKE ? OR c.contributor_name LIKE ?)))"
             )
-            params.extend([like] * 13)
+            params.extend([like] * 15)
 
         where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         rows = conn.execute(
@@ -684,12 +741,54 @@ def fetch_entry_by_id(db_path: Path, entry_id: int) -> dict[str, Any] | None:
         return d
 
 
+def _is_truthy(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    return str(value or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def save_submission_files(db_path: Path, entry_id: int) -> Path | None:
+    """Persist an entry (and its media transcripts) as readable files under <db_dir>/submissions."""
+    entry = fetch_entry_by_id(db_path, entry_id)
+    if not entry:
+        return None
+    submissions_dir = db_path.parent / "submissions"
+    submissions_dir.mkdir(parents=True, exist_ok=True)
+    entry_file = submissions_dir / f"entry-{entry_id}.json"
+    entry_file.write_text(json.dumps(entry, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    transcript_sections: list[str] = []
+    for media in entry.get("media") or []:
+        text = str(media.get("text_content") or "").strip()
+        if text:
+            name = media.get("original_name") or Path(str(media.get("url") or "")).name or "media"
+            transcript_sections.append(f"[{media.get('media_type', 'media')}: {name}]\n{text}")
+    for addition in entry.get("additions") or []:
+        for media in addition.get("media") or []:
+            text = str(media.get("text_content") or "").strip()
+            if text:
+                name = media.get("original_name") or Path(str(media.get("url") or "")).name or "media"
+                transcript_sections.append(
+                    f"[addition #{addition.get('id')} {media.get('media_type', 'media')}: {name}]\n{text}"
+                )
+
+    transcript_file = submissions_dir / f"entry-{entry_id}-transcript.txt"
+    if transcript_sections:
+        transcript_file.write_text("\n\n".join(transcript_sections) + "\n", encoding="utf-8")
+
+    all_entries = fetch_entries(db_path, status="all")
+    (submissions_dir / "all_entries.json").write_text(
+        json.dumps(all_entries, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return entry_file
+
+
 def create_entry(
     db_path: Path,
     payload: dict[str, Any],
     uploaded_media: list[dict[str, str]],
 ) -> dict[str, Any]:
-    """Validate and insert a new heritage submission in 'pending' moderation state."""
+    """Validate and insert a new heritage submission (pending by default, or approved if publish_now)."""
     title = str(payload.get("title", "")).strip()
     village = str(payload.get("village", "")).strip()
     region = str(payload.get("region", "")).strip()
@@ -710,29 +809,45 @@ def create_entry(
     category = str(payload.get("category", "other")).strip() or "other"
     past_note = str(payload.get("past_note", "")).strip()
     contributor_name = str(payload.get("contributor_name", "")).strip() or "Community Contributor"
-    now = utc_now_iso()
+    title_mk = str(payload.get("title_mk", "")).strip()
+    village_mk = str(payload.get("village_mk", "")).strip()
+    era_mk = str(payload.get("era_mk", "")).strip()
+    description_mk = str(payload.get("description_mk", "")).strip()
+    past_note_mk = str(payload.get("past_note_mk", "")).strip()
+    publish_now = _is_truthy(payload.get("publish_now"))
+    entry_status = "approved" if publish_now else "pending"
+    moderated_at = utc_now_iso() if publish_now else None
+    now = moderated_at or utc_now_iso()
 
     with _db_conn(db_path) as conn:
         cur = conn.execute(
             """
             INSERT INTO entries (
-                title, village, region, lat, lng, era, category,
-                description, past_note, contributor_name, status,
+                title, title_mk, village, village_mk, region, lat, lng,
+                era, era_mk, category, description, description_mk,
+                past_note, past_note_mk, contributor_name, status,
                 moderator_note, created_at, moderated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', '', ?, NULL)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?)
             """,
             (
                 title,
+                title_mk,
                 village,
+                village_mk,
                 region,
                 lat,
                 lng,
                 era,
+                era_mk,
                 category,
                 description,
+                description_mk,
                 past_note,
+                past_note_mk,
                 contributor_name,
+                entry_status,
                 now,
+                moderated_at,
             ),
         )
         entry_id = cur.lastrowid
@@ -779,6 +894,7 @@ def moderate_entry(
         conn.commit()
         if cur.rowcount == 0:
             return None
+    save_submission_files(db_path, entry_id)
     return fetch_entry_by_id(db_path, entry_id)
 
 
@@ -858,7 +974,10 @@ def create_addition(
 
     era = str(payload.get("era", "")).strip()
     contributor_name = str(payload.get("contributor_name", "")).strip() or "Community Contributor"
-    now = utc_now_iso()
+    publish_now = _is_truthy(payload.get("publish_now"))
+    contrib_status = "approved" if publish_now else "pending"
+    moderated_at = utc_now_iso() if publish_now else None
+    now = moderated_at or utc_now_iso()
 
     with _db_conn(db_path) as conn:
         parent = conn.execute("SELECT id FROM entries WHERE id = ?", (entry_id,)).fetchone()
@@ -870,9 +989,9 @@ def create_addition(
             INSERT INTO contributions (
                 entry_id, contributor_name, era, note, past_note,
                 status, moderator_note, created_at, moderated_at
-            ) VALUES (?, ?, ?, ?, ?, 'pending', '', ?, NULL)
+            ) VALUES (?, ?, ?, ?, ?, ?, '', ?, ?)
             """,
-            (entry_id, contributor_name, era, note, past_note, now),
+            (entry_id, contributor_name, era, note, past_note, contrib_status, now, moderated_at),
         )
         contrib_id = cur.lastrowid
         for m in uploaded_media:
@@ -915,7 +1034,10 @@ def moderate_addition(
         )
         if cur.rowcount == 0:
             return None
-    return fetch_addition_by_id(db_path, addition_id)
+    updated = fetch_addition_by_id(db_path, addition_id)
+    if updated:
+        save_submission_files(db_path, int(updated["entry_id"]))
+    return updated
 
 
 def fetch_stats(db_path: Path) -> dict[str, Any]:
@@ -945,6 +1067,346 @@ def fetch_stats(db_path: Path) -> dict[str, Any]:
         return {"counts": counts, "addition_counts": add_counts, "by_region": by_region}
 
 
+def update_entry_translations(
+    db_path: Path, entry_id: int, values: dict[str, Any]
+) -> dict[str, Any] | None:
+    """Store AI-filled bilingual fields without overwriting community text."""
+    allowed = (
+        "title",
+        "village",
+        "era",
+        "description",
+        "past_note",
+        "title_mk",
+        "village_mk",
+        "era_mk",
+        "description_mk",
+        "past_note_mk",
+    )
+    assignments = []
+    params: list[Any] = []
+    for column in allowed:
+        if column not in values:
+            continue
+        assignments.append(
+            f"{column} = CASE WHEN TRIM({column}) = '' THEN ? ELSE {column} END"
+        )
+        params.append(str(values.get(column, "") or "").strip())
+    if not assignments:
+        return fetch_entry_by_id(db_path, entry_id)
+    params.append(entry_id)
+    with _db_conn(db_path) as conn:
+        cur = conn.execute(
+            f"UPDATE entries SET {', '.join(assignments)} WHERE id = ?", params
+        )
+        if cur.rowcount == 0:
+            return None
+    save_submission_files(db_path, entry_id)
+    return fetch_entry_by_id(db_path, entry_id)
+
+
+_ENTRY_TEXT_FIELDS = ("title", "village", "era", "description", "past_note")
+_CYRILLIC_RE = re.compile(r"[\u0400-\u04FF]")
+
+
+def _entry_mostly_cyrillic(entry: dict[str, Any]) -> bool:
+    sample = " ".join(str(entry.get(f, "") or "") for f in _ENTRY_TEXT_FIELDS)
+    letters = [ch for ch in sample if ch.isalpha()]
+    if not letters:
+        return False
+    cyrillic = sum(1 for ch in letters if _CYRILLIC_RE.match(ch))
+    return cyrillic / len(letters) > 0.5
+
+
+def ai_enrich_entry(
+    db_path: Path, ai: AIService, entry_id: int
+) -> dict[str, Any] | None:
+    """Use the LLM to complete an entry's missing language side."""
+    entry = fetch_entry_by_id(db_path, entry_id)
+    if not entry:
+        return None
+    has_mk = any(str(entry.get(f"{f}_mk", "") or "").strip() for f in _ENTRY_TEXT_FIELDS)
+    if _entry_mostly_cyrillic(entry) and not has_mk:
+        # The entry was typed in Macedonian into the English columns: treat the
+        # existing text as `*_mk` and ask the model for the English side.
+        swapped: dict[str, Any] = {field: "" for field in _ENTRY_TEXT_FIELDS}
+        swapped.update(
+            {f"{field}_mk": entry.get(field, "") for field in _ENTRY_TEXT_FIELDS}
+        )
+        values = ai.enrich_entry(swapped)
+        for field in _ENTRY_TEXT_FIELDS:
+            values.setdefault(f"{field}_mk", entry.get(field, ""))
+    else:
+        values = ai.enrich_entry(entry)
+    updated = update_entry_translations(db_path, entry_id, values)
+    if updated:
+        save_submission_files(db_path, entry_id)
+    return updated
+
+
+
+def _embedding_source(entry: dict[str, Any]) -> str:
+    parts = [
+        entry.get("title", ""),
+        entry.get("title_mk", ""),
+        entry.get("village", ""),
+        entry.get("village_mk", ""),
+        entry.get("era", ""),
+        entry.get("category", ""),
+        entry.get("description", ""),
+        entry.get("description_mk", ""),
+        entry.get("past_note", ""),
+        entry.get("past_note_mk", ""),
+    ]
+    for addition in entry.get("additions") or []:
+        parts.append(addition.get("note", ""))
+        parts.append(addition.get("past_note", ""))
+        for media in addition.get("media") or []:
+            parts.append(media.get("text_content", ""))
+    for media in entry.get("media") or []:
+        parts.append(media.get("text_content", ""))
+    return "\n".join(str(p) for p in parts if p).strip()
+
+
+def _normalize_flagged_names(raw: Any) -> set[str]:
+    """Accept ['a.jpg'] / 'a.jpg,b.jpg' / JSON for the ocr_media form field."""
+    if isinstance(raw, list):
+        items = raw
+    else:
+        text = str(raw or "").strip()
+        if not text:
+            return set()
+        if text.startswith("["):
+            try:
+                items = json.loads(text)
+            except json.JSONDecodeError:
+                items = text.split(",")
+        else:
+            items = text.split(",")
+    return {
+        Path(str(item).strip()).name.casefold()
+        for item in items
+        if str(item).strip()
+    }
+
+
+def _parse_pre_transcripts(raw: Any) -> dict[str, str]:
+    """Parse optional {filename: transcript} JSON submitted by the UI after live transcription."""
+    if isinstance(raw, dict):
+        data = raw
+    else:
+        text = str(raw or "").strip()
+        if not text:
+            return {}
+        try:
+            parsed = json.loads(text)
+        except json.JSONDecodeError:
+            return {}
+        if not isinstance(parsed, dict):
+            return {}
+        data = parsed
+    cleaned: dict[str, str] = {}
+    for k, v in data.items():
+        name = Path(str(k).strip()).name.casefold()
+        val = str(v or "").strip()
+        if name and val:
+            cleaned[name] = val
+    return cleaned
+
+
+def apply_media_ai(
+    db_path: Path,
+    uploads_dir: Path,
+    ai: AIService,
+    media_items: list[dict[str, Any]],
+    *,
+    ocr_names: set[str] | None = None,
+    language: str = "mk",
+    pre_transcripts: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Transcribe uploaded audio and OCR flagged images, storing the text on the media.
+
+    Audio is always transcribed (oral-history workflow). Images are only sent to
+    OCR when the contributor ticked "contains text", so ordinary photos never get
+    hallucinated captions. Pre-transcribed texts provided by the UI are stored
+    directly without re-calling the gateway.
+    """
+    summary: dict[str, Any] = {"transcribed": 0, "ocr": 0, "warnings": []}
+    if not media_items:
+        return summary
+    ocr_names = ocr_names or set()
+    pre_transcripts = pre_transcripts or {}
+
+    pending_ai = False
+    for media in media_items:
+        url_name = Path(str(media.get("url") or "")).name
+        original_name = Path(str(media.get("original_name") or url_name)).name
+        kind = media.get("media_type")
+        flagged = original_name.casefold() in ocr_names or url_name.casefold() in ocr_names
+        if original_name.casefold() in pre_transcripts or url_name.casefold() in pre_transcripts:
+            continue
+        if kind == "audio" or (kind == "image" and flagged):
+            pending_ai = True
+            break
+
+    if pending_ai and not ai.available:
+        summary["warnings"].append(
+            "AI is not configured, so no transcripts were generated for the uploads."
+        )
+
+    for media in media_items:
+        url_name = Path(str(media.get("url") or "")).name
+        original_name = Path(str(media.get("original_name") or url_name)).name
+        source = uploads_dir / url_name
+        if not url_name or not source.is_file():
+            continue
+        kind = media.get("media_type")
+        flagged = original_name.casefold() in ocr_names or url_name.casefold() in ocr_names
+        if kind == "audio":
+            action = "transcribe"
+        elif kind == "image" and flagged:
+            action = "ocr"
+        else:
+            continue
+
+        pre_text = (
+            pre_transcripts.get(original_name.casefold())
+            or pre_transcripts.get(url_name.casefold())
+            or ""
+        ).strip()
+        if pre_text:
+            with _db_conn(db_path) as conn:
+                conn.execute(
+                    "UPDATE media_items SET text_content = ? WHERE id = ?",
+                    (pre_text, int(media["id"])),
+                )
+            media["text_content"] = pre_text
+            if action == "transcribe":
+                summary["transcribed"] += 1
+            else:
+                summary["ocr"] += 1
+            continue
+
+        if not ai.available:
+            continue
+
+        try:
+            size = source.stat().st_size
+            if size == 0:
+                continue
+            if size > MAX_AI_MEDIA_BYTES:
+                summary["warnings"].append(
+                    f"Skipped AI for {original_name}: "
+                    f"{size / (1024 * 1024):.0f} MB is above the 24 MB AI limit."
+                )
+                continue
+            payload = source.read_bytes()
+            if action == "transcribe":
+                result = ai.transcribe(payload, original_name, language=language)
+                text = str(result.get("text", "")).strip()
+                if text:
+                    summary["transcribed"] += 1
+            else:
+                text = ai.ocr(payload, original_name).strip()
+                if text:
+                    summary["ocr"] += 1
+            if not text:
+                continue
+            with _db_conn(db_path) as conn:
+                conn.execute(
+                    "UPDATE media_items SET text_content = ? WHERE id = ?",
+                    (text, int(media["id"])),
+                )
+            media["text_content"] = text
+        except AIServiceError as exc:
+            summary["warnings"].append(f"{original_name}: {exc}")
+        except OSError as exc:
+            summary["warnings"].append(f"{original_name}: could not read the file ({exc}).")
+    return summary
+
+
+
+def semantic_search(
+    db_path: Path,
+    ai: AIService,
+    query_text: str,
+    *,
+    region: str = "all",
+    category: str = "all",
+    limit: int = 12,
+) -> list[dict[str, Any]]:
+    """Rank approved entries against a free-text query using gateway embeddings."""
+    entries = fetch_entries(
+        db_path, status="approved", region=region, category=category
+    )
+    if not entries:
+        return []
+    query_text = query_text.strip()
+    if not query_text:
+        return entries[: max(1, limit)]
+
+    sources = [_embedding_source(entry) or entry.get("title", "") for entry in entries]
+    hashes = [hashlib.sha256(source.encode("utf-8")).hexdigest() for source in sources]
+
+    with _db_conn(db_path) as conn:
+        cached_rows = conn.execute(
+            "SELECT entry_id, model, source_hash, vector FROM entry_embeddings"
+        ).fetchall()
+    cached = {row["entry_id"]: dict(row) for row in cached_rows}
+
+    vectors: list[list[float] | None] = []
+    missing_positions: list[int] = []
+    missing_texts: list[str] = []
+    for index, entry in enumerate(entries):
+        row = cached.get(entry["id"])
+        vector: list[float] | None = None
+        if row and row["source_hash"] == hashes[index] and row["model"] == EMBEDDING_MODEL:
+            try:
+                vector = [float(x) for x in json.loads(row["vector"])]
+            except (json.JSONDecodeError, TypeError, ValueError):
+                vector = None
+        vectors.append(vector)
+        if vector is None:
+            missing_positions.append(index)
+            missing_texts.append(sources[index] or " ")
+
+    if missing_texts:
+        fresh = ai.embed(missing_texts)
+        now = utc_now_iso()
+        with _db_conn(db_path) as conn:
+            for position, vector in zip(missing_positions, fresh):
+                vectors[position] = vector
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO entry_embeddings
+                        (entry_id, model, source_hash, vector, updated_at)
+                    VALUES (?, ?, ?, ?, ?)
+                    """,
+                    (
+                        entries[position]["id"],
+                        EMBEDDING_MODEL,
+                        hashes[position],
+                        json.dumps(vector),
+                        now,
+                    ),
+                )
+
+    query_vector = ai.embed([query_text])[0]
+    ranked: list[tuple[float, dict[str, Any]]] = []
+    for entry, vector in zip(entries, vectors):
+        if not vector:
+            continue
+        ranked.append((cosine(query_vector, vector), entry))
+    ranked.sort(key=lambda pair: pair[0], reverse=True)
+
+    results: list[dict[str, Any]] = []
+    for score, entry in ranked[: max(1, limit)]:
+        item = dict(entry)
+        item["score"] = round(float(score), 4)
+        results.append(item)
+    return results
+
+
 def _extract_boundary(content_type: str) -> bytes:
     match = re.search(r'boundary=(?:"([^"]+)"|([^;\s]+))', content_type, re.IGNORECASE)
     if not match:
@@ -968,21 +1430,17 @@ def _parse_content_disposition(header_value: str) -> tuple[str | None, str | Non
     return field_name, filename
 
 
-def parse_multipart_body(
-    content_type: str, body: bytes, uploads_dir: Path
-) -> tuple[dict[str, str], list[dict[str, str]]]:
-    """Parse multipart/form-data fields and save uploaded media files binary-safely."""
+def iter_multipart_parts(
+    content_type: str, body: bytes
+) -> list[tuple[str, str | None, str, bytes]]:
+    """Split a multipart body into (field, filename, part content-type, payload)."""
     boundary = _extract_boundary(content_type)
     delimiter = b"--" + boundary
     if delimiter not in body:
         raise ValueError("Invalid multipart/form-data payload.")
 
-    fields: dict[str, str] = {}
-    saved_media: list[dict[str, str]] = []
-    uploads_dir.mkdir(parents=True, exist_ok=True)
-
-    segments = body.split(delimiter)
-    for segment in segments[1:]:
+    parts: list[tuple[str, str | None, str, bytes]] = []
+    for segment in body.split(delimiter)[1:]:
         if segment.startswith(b"--"):
             break
         if segment.startswith(b"\r\n"):
@@ -1007,19 +1465,51 @@ def parse_multipart_body(
         payload_bytes = segment[sep_idx + sep_len :]
 
         disposition = ""
+        part_type = ""
         for line in raw_headers.splitlines():
-            if line.lower().startswith("content-disposition:"):
+            lower = line.lower()
+            if lower.startswith("content-disposition:"):
                 disposition = line.split(":", 1)[1].strip()
-                break
+            elif lower.startswith("content-type:"):
+                part_type = line.split(":", 1)[1].strip()
 
         field_name, filename = _parse_content_disposition(disposition)
         if not field_name:
             continue
+        parts.append((field_name, filename, part_type, payload_bytes))
+    return parts
 
+
+def _media_type_for(filename: str, declared_type: str) -> str | None:
+    ext = Path(filename).suffix.lower()
+    by_ext = ALLOWED_MEDIA_EXTENSIONS.get(ext)
+    if not by_ext:
+        return None
+    declared = declared_type.lower()
+    if declared.startswith("audio/"):
+        return "audio"
+    if declared.startswith("video/"):
+        return "video"
+    if declared.startswith("image/"):
+        return "image"
+    return by_ext
+
+
+def parse_multipart_body(
+    content_type: str, body: bytes, uploads_dir: Path
+) -> tuple[dict[str, str], list[dict[str, str]]]:
+    """Parse multipart/form-data fields and save uploaded media files binary-safely."""
+    fields: dict[str, str] = {}
+    saved_media: list[dict[str, str]] = []
+    uploads_dir.mkdir(parents=True, exist_ok=True)
+
+    for field_name, filename, part_type, payload_bytes in iter_multipart_parts(
+        content_type, body
+    ):
         if filename:
             clean_name = Path(filename).name
             ext = Path(clean_name).suffix.lower()
-            media_type = ALLOWED_MEDIA_EXTENSIONS.get(ext)
+            media_type = _media_type_for(clean_name, part_type)
             if not media_type:
                 raise ValueError(
                     f"Unsupported file format '{ext}'. Allowed: images, audio, and video."
@@ -1042,6 +1532,30 @@ def parse_multipart_body(
             fields[field_name] = payload_bytes.decode("utf-8", errors="replace")
 
     return fields, saved_media
+
+
+def parse_multipart_uploads(
+    content_type: str, body: bytes
+) -> tuple[dict[str, str], list[dict[str, Any]]]:
+    """Parse multipart fields plus raw file parts (not saved to uploads/)."""
+    fields: dict[str, str] = {}
+    files: list[dict[str, Any]] = []
+    for field_name, filename, part_type, payload_bytes in iter_multipart_parts(
+        content_type, body
+    ):
+        if filename:
+            files.append(
+                {
+                    "field": field_name,
+                    "filename": Path(filename).name,
+                    "content_type": part_type,
+                    "payload": payload_bytes,
+                    "size": len(payload_bytes),
+                }
+            )
+        else:
+            fields[field_name] = payload_bytes.decode("utf-8", errors="replace")
+    return fields, files
 
 
 def safe_resolve_under(base: Path, rel_path: str) -> Path | None:
@@ -1073,6 +1587,28 @@ class AmanetHandler(BaseHTTPRequestHandler):
     @property
     def static_dir(self) -> Path:
         return self.server.static_dir  # type: ignore[attr-defined]
+
+    @property
+    def ai(self) -> AIService:
+        return self.server.ai  # type: ignore[attr-defined]
+
+    @property
+    def ai_cache_dir(self) -> Path:
+        return self.server.ai_cache_dir  # type: ignore[attr-defined]
+
+    def _send_ai_error(self, exc: Exception) -> None:
+        status = (
+            HTTPStatus.SERVICE_UNAVAILABLE
+            if not self.ai.available
+            else HTTPStatus.BAD_GATEWAY
+        )
+        self._send_json(status, {"error": str(exc)})
+
+    def _require_ai_ready(self) -> None:
+        if not self.ai.available:
+            raise AIServiceError(
+                self.ai.status().get("error") or "AI features are not configured."
+            )
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         # Keep console logs readable without overly noisy tracebacks
@@ -1178,8 +1714,64 @@ class AmanetHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Uploaded file not found"})
             return
 
+        if path.startswith("/ai-cache/"):
+            rel = path[len("/ai-cache/") :]
+            target = safe_resolve_under(self.ai_cache_dir, rel)
+            if target:
+                self._serve_file(target)
+            else:
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "AI asset not found"})
+            return
+
         if path == "/api/health":
             self._send_json(HTTPStatus.OK, {"status": "ok"})
+            return
+
+        if path == "/api/ai/status":
+            status = self.ai.status()
+            status["features"] = {
+                "transcribe": status["available"],
+                "ocr": status["available"],
+                "draft": status["available"],
+                "narration": status["available"],
+                "reconstruction": status["available"],
+                "semantic_search": status["available"],
+                "translate": status["available"],
+            }
+            self._send_json(HTTPStatus.OK, status)
+            return
+
+        if path == "/api/search":
+            qs = parse_qs(parsed.query)
+            query_text = qs.get("q", [""])[0]
+            region = qs.get("region", ["all"])[0]
+            category = qs.get("category", ["all"])[0]
+            try:
+                limit = max(1, min(50, int(qs.get("limit", ["12"])[0])))
+            except ValueError:
+                limit = 12
+            try:
+                self._require_ai_ready()
+                results = semantic_search(
+                    self.db_path,
+                    self.ai,
+                    query_text,
+                    region=region,
+                    category=category,
+                    limit=limit,
+                )
+                self._send_json(
+                    HTTPStatus.OK,
+                    {"mode": "semantic", "query": query_text, "entries": results},
+                )
+            except AIServiceError as exc:
+                self._send_ai_error(exc)
+            except Exception as exc:  # pragma: no cover - defensive
+                traceback.print_exc()
+                self._send_json(
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                    {"error": f"Semantic search failed: {exc}"},
+                )
             return
 
         if path == "/api/stats":
@@ -1223,6 +1815,211 @@ class AmanetHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
 
+        if path == "/api/ai/transcribe":
+            try:
+                self._require_ai_ready()
+                body = self._read_body()
+                content_type = self.headers.get("Content-Type", "")
+                if "multipart/form-data" not in content_type:
+                    raise ValueError("Upload an audio file as multipart/form-data.")
+                fields, files = parse_multipart_uploads(content_type, body)
+                if not files:
+                    raise ValueError("No audio file was uploaded.")
+                part = files[0]
+                media_type = _media_type_for(part["filename"], part["content_type"])
+                if not media_type:
+                    ct = (part["content_type"] or "").lower()
+                    if ct.startswith("audio/"):
+                        media_type = "audio"
+                    elif ct.startswith("video/"):
+                        media_type = "video"
+                if media_type not in {"audio", "video"}:
+                    raise ValueError("Please upload an audio recording (MP3, WAV, OGG, M4A, WEBM, FLAC).")
+                language = (fields.get("language") or "mk").strip() or "mk"
+                result = self.ai.transcribe(
+                    part["payload"], part["filename"], language=language
+                )
+                self._send_json(HTTPStatus.OK, result)
+            except (ValueError, AIServiceError) as exc:
+                status = (
+                    HTTPStatus.SERVICE_UNAVAILABLE
+                    if isinstance(exc, AIServiceError) and not self.ai.available
+                    else HTTPStatus.BAD_REQUEST
+                )
+                if isinstance(exc, AIServiceError) and self.ai.available:
+                    status = HTTPStatus.BAD_GATEWAY
+                self._send_json(status, {"error": str(exc)})
+            except Exception as exc:  # pragma: no cover - defensive
+                traceback.print_exc()
+                self._send_json(
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                    {"error": f"Transcription failed: {exc}"},
+                )
+            return
+
+        if path == "/api/ai/ocr":
+            try:
+                self._require_ai_ready()
+                body = self._read_body()
+                content_type = self.headers.get("Content-Type", "")
+                if "multipart/form-data" not in content_type:
+                    raise ValueError("Upload an image as multipart/form-data.")
+                fields, files = parse_multipart_uploads(content_type, body)
+                if not files:
+                    raise ValueError("No image was uploaded.")
+                part = files[0]
+                media_type = _media_type_for(part["filename"], part["content_type"])
+                if not media_type and (part["content_type"] or "").lower().startswith("image/"):
+                    media_type = "image"
+                if media_type != "image":
+                    raise ValueError("Please upload an image (JPG, PNG, WEBP).")
+                text = self.ai.ocr(
+                    part["payload"],
+                    part["filename"],
+                    instruction=(fields.get("instruction") or "").strip() or None,
+                )
+                self._send_json(HTTPStatus.OK, {"text": text})
+            except (ValueError, AIServiceError) as exc:
+                status = (
+                    HTTPStatus.SERVICE_UNAVAILABLE
+                    if isinstance(exc, AIServiceError) and not self.ai.available
+                    else HTTPStatus.BAD_REQUEST
+                )
+                if isinstance(exc, AIServiceError) and self.ai.available:
+                    status = HTTPStatus.BAD_GATEWAY
+                self._send_json(status, {"error": str(exc)})
+            except Exception as exc:  # pragma: no cover - defensive
+                traceback.print_exc()
+                self._send_json(
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                    {"error": f"OCR failed: {exc}"},
+                )
+            return
+
+        if path == "/api/ai/draft":
+            try:
+                self._require_ai_ready()
+                body = self._read_body()
+                data = json.loads(body.decode("utf-8") or "{}")
+                source_text = str(data.get("text", "")).strip()
+                if not source_text:
+                    raise ValueError("Add a story, a recording, or a photo first.")
+                draft = self.ai.draft_entry(
+                    source_text, hint=str(data.get("hint", "") or "")
+                )
+                self._send_json(HTTPStatus.OK, {"draft": draft})
+            except (ValueError, json.JSONDecodeError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+            except AIServiceError as exc:
+                self._send_ai_error(exc)
+            except Exception as exc:  # pragma: no cover - defensive
+                traceback.print_exc()
+                self._send_json(
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                    {"error": f"AI drafting failed: {exc}"},
+                )
+            return
+
+        if path == "/api/ai/narrate":
+            try:
+                self._require_ai_ready()
+                body = self._read_body()
+                data = json.loads(body.decode("utf-8") or "{}")
+                entry_id = int(data.get("entry_id"))
+                entry = fetch_entry_by_id(self.db_path, entry_id)
+                if not entry:
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": "Entry not found"})
+                    return
+                lang = "mk" if str(data.get("lang", "")).lower() == "mk" else "en"
+                script = narration_script(entry, lang)
+                digest = hashlib.sha256(script.encode("utf-8")).hexdigest()[:10]
+                filename = f"narration-{entry_id}-{lang}-{digest}.wav"
+                target = self.ai_cache_dir / filename
+                if not target.is_file():
+                    target.write_bytes(self.ai.speak(script))
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "url": f"/ai-cache/{filename}",
+                        "lang": lang,
+                        "script": script,
+                        "caption": (
+                            "AI narration (Macedonian)"
+                            if lang == "mk"
+                            else "AI narration (English)"
+                        ),
+                    },
+                )
+            except (ValueError, TypeError, json.JSONDecodeError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+            except AIServiceError as exc:
+                self._send_ai_error(exc)
+            except Exception as exc:  # pragma: no cover - defensive
+                traceback.print_exc()
+                self._send_json(
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                    {"error": f"Narration failed: {exc}"},
+                )
+            return
+
+        if path == "/api/ai/reconstruct":
+            try:
+                self._require_ai_ready()
+                body = self._read_body()
+                data = json.loads(body.decode("utf-8") or "{}")
+                entry_id = int(data.get("entry_id"))
+                entry = fetch_entry_by_id(self.db_path, entry_id)
+                if not entry:
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": "Entry not found"})
+                    return
+                existing = sorted(self.ai_cache_dir.glob(f"reconstruction-{entry_id}.*"))
+                if existing:
+                    target = existing[0]
+                else:
+                    image_bytes, ext = self.ai.generate_image(
+                        reconstruction_prompt(entry), size="1024x1024"
+                    )
+                    target = self.ai_cache_dir / f"reconstruction-{entry_id}{ext or '.png'}"
+                    target.write_bytes(image_bytes)
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "url": f"/ai-cache/{target.name}",
+                        "caption": "AI-generated reconstruction — an artistic interpretation, not a historical photograph.",
+                    },
+                )
+            except (ValueError, TypeError, json.JSONDecodeError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+            except AIServiceError as exc:
+                self._send_ai_error(exc)
+            except Exception as exc:  # pragma: no cover - defensive
+                traceback.print_exc()
+                self._send_json(
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                    {"error": f"Image generation failed: {exc}"},
+                )
+            return
+
+        enrich_match = re.fullmatch(r"/api/entries/(\d+)/ai-enrich", path)
+        if enrich_match:
+            try:
+                self._require_ai_ready()
+                self._read_body()
+                updated = ai_enrich_entry(self.db_path, self.ai, int(enrich_match.group(1)))
+                if not updated:
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": "Entry not found"})
+                    return
+                self._send_json(HTTPStatus.OK, {"entry": updated})
+            except AIServiceError as exc:
+                self._send_ai_error(exc)
+            except Exception as exc:  # pragma: no cover - defensive
+                traceback.print_exc()
+                self._send_json(
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                    {"error": f"AI translation failed: {exc}"},
+                )
+            return
+
         if path == "/api/entries":
             try:
                 body = self._read_body()
@@ -1239,7 +2036,24 @@ class AmanetHandler(BaseHTTPRequestHandler):
                     raise ValueError("Use multipart/form-data or application/json.")
 
                 created = create_entry(self.db_path, payload, saved_media)
-                self._send_json(HTTPStatus.CREATED, {"entry": created})
+                ai_summary = apply_media_ai(
+                    self.db_path,
+                    self.uploads_dir,
+                    self.ai,
+                    created.get("media", []),
+                    ocr_names=_normalize_flagged_names(payload.get("ocr_media", "")),
+                    language=(str(payload.get("speech_language") or "mk").strip() or "mk"),
+                    pre_transcripts=_parse_pre_transcripts(payload.get("pre_transcripts", "")),
+                )
+                saved_file = save_submission_files(self.db_path, int(created["id"]))
+                self._send_json(
+                    HTTPStatus.CREATED,
+                    {
+                        "entry": created,
+                        "ai": ai_summary,
+                        "saved_file": str(saved_file) if saved_file else "",
+                    },
+                )
             except (ValueError, json.JSONDecodeError) as exc:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
             except Exception as exc:
@@ -1291,7 +2105,24 @@ class AmanetHandler(BaseHTTPRequestHandler):
                 created_add = create_addition(
                     self.db_path, int(add_match.group(1)), payload, saved_media
                 )
-                self._send_json(HTTPStatus.CREATED, {"addition": created_add})
+                ai_summary = apply_media_ai(
+                    self.db_path,
+                    self.uploads_dir,
+                    self.ai,
+                    created_add.get("media", []),
+                    ocr_names=_normalize_flagged_names(payload.get("ocr_media", "")),
+                    language=(str(payload.get("speech_language") or "mk").strip() or "mk"),
+                    pre_transcripts=_parse_pre_transcripts(payload.get("pre_transcripts", "")),
+                )
+                saved_file = save_submission_files(self.db_path, int(add_match.group(1)))
+                self._send_json(
+                    HTTPStatus.CREATED,
+                    {
+                        "addition": created_add,
+                        "ai": ai_summary,
+                        "saved_file": str(saved_file) if saved_file else "",
+                    },
+                )
             except LookupError as exc:
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": str(exc)})
             except (ValueError, json.JSONDecodeError) as exc:
@@ -1338,13 +2169,18 @@ def create_server(
     uploads_dir: Path = UPLOADS_DIR,
     static_dir: Path = STATIC_DIR,
     seed: bool = True,
+    ai_service: AIService | None = None,
+    ai_cache_dir: Path = AI_CACHE_DIR,
 ) -> ThreadingHTTPServer:
     init_db(db_path, seed=seed)
     uploads_dir.mkdir(parents=True, exist_ok=True)
+    ai_cache_dir.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer((host, port), AmanetHandler)
     server.db_path = db_path  # type: ignore[attr-defined]
     server.uploads_dir = uploads_dir  # type: ignore[attr-defined]
     server.static_dir = static_dir  # type: ignore[attr-defined]
+    server.ai = ai_service or AIService.from_env()  # type: ignore[attr-defined]
+    server.ai_cache_dir = ai_cache_dir  # type: ignore[attr-defined]
     return server
 
 
@@ -1352,7 +2188,12 @@ def main() -> None:
     port = int(os.environ.get("PORT", "8000"))
     host = os.environ.get("HOST", "127.0.0.1")
     srv = create_server(host=host, port=port)
+    ai_status = srv.ai.status()  # type: ignore[attr-defined]
     print(f"Amanet Cultural Heritage Map running at http://{host}:{port}")
+    if ai_status["available"]:
+        print(f"AI features enabled — chat model: {ai_status['model']}")
+    else:
+        print(f"AI features disabled: {ai_status['error']}")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

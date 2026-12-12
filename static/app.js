@@ -33,7 +33,8 @@
       fieldDescription: "History & Story *",
       fieldPastNote: "How It Looked in the Past (Optional)",
       uploadMedia: "Attach Photos, Audio, or Video",
-      uploadHint: "JPG, PNG, WEBP, SVG, MP3, WAV, OGG, MP4, WEBM (up to 60 MB total)",
+      uploadHint:
+        "JPG, PNG, WEBP, SVG, MP3, WAV, OGG, MP4, WEBM (up to 60 MB total). Audio and document images are transcribed automatically; uncheck “contains text” for plain photos.",
       cancel: "Cancel",
       submitForReview: "Submit for Moderation",
       placeholderTitle: "e.g., Old Stone Fountain of Dolna Maala",
@@ -101,6 +102,60 @@
       videoHeading: "All Videos",
       storiesHeading: "Stories & History",
       viewCategoryMediaBtn: "View all in this category",
+      aiAssistant: "AI Assistant",
+      aiAssistantLead:
+        "Speak your story or photograph a written document — AI transcribes it and drafts a bilingual entry you can edit.",
+      aiAddLead: "Speak your memory or scan a written note — AI turns it into text for this addition.",
+      aiRecord: "Record story",
+      aiStopRecord: "Stop recording",
+      aiRecording: "Recording… tap Stop when you are done.",
+      aiAudioFile: "Audio file",
+      aiImageFile: "Photo of text",
+      aiImageHasText: "Photo contains text → read it",
+      aiDraft: "Draft entry",
+      aiDrafting: "Drafting the entry…",
+      aiTranscribing: "Transcribing audio…",
+      aiReading: "Reading the photo…",
+      aiSourcePlaceholder:
+        "…or type or paste the story here. AI will structure it into a title, description, place, era and category.",
+      aiDraftReady: "Draft ready — review the fields before submitting.",
+      aiDraftFailed: "AI draft failed:",
+      aiNeedText: "Add a recording, a photo of text, or some words first.",
+      aiMicDenied: "Microphone access was denied. Use the audio-file button instead.",
+      aiMediaAdded: "Recording added to the entry's media.",
+      aiWillTranscribe: "transcribed automatically",
+      aiContainsText: "contains text → read it",
+      aiNarrate: "Listen (AI voice)",
+      aiNarrateBusy: "Generating narration…",
+      aiReconstruct: "Imagine the past",
+      aiReconstructBusy: "Painting the past… (~1 min)",
+      aiGeneratedCaption:
+        "AI-generated reconstruction — an artistic interpretation, not a historical photograph.",
+      aiSemantic: "AI search",
+      aiSemanticOn: "Semantic AI search on — results are ranked by meaning.",
+      aiSemanticFailed: "AI search is unavailable, showing keyword results.",
+      aiTranscript: "Document transcript (AI)",
+      aiAudioTranscript: "Audio transcript (AI)",
+      aiTranslated: "AI translation added to the entry.",
+      aiTranslateBtn: "✨ AI translate",
+      aiUnavailable: "AI features are not configured.",
+      aiAudioAdded: "Audio transcribed and added to the story.",
+      aiOcrAdded: "Text read from the photo and added to the story.",
+      uploadHintDetail: "Audio and document photos are transcribed automatically; uncheck “contains text” for plain photos.",
+      aiUseInStory: "Use in story",
+      aiCopiedToStory: "Text copied to History & Story.",
+      aiReadNow: "Read text",
+      aiTranscribeNow: "Transcribe",
+      aiTranscribedDone: "Transcribed",
+      aiReadingDone: "Text read",
+      aiLangMk: "Macedonian (mk)",
+      aiLangEn: "English (en)",
+      aiLangAuto: "Auto-detect",
+      publishDirectLabel:
+        "Publish directly to the map & save to archive files (uncheck to send to Moderator Queue)",
+      savePublishBtn: "Save & Publish to Map",
+      toastPublishedDirect: "Saved to archive files and published on the map!",
+      toastAdditionPublishedDirect: "Saved to archive files and added to the pin!",
     },
     mk: {
       pageTitle: "Аманет — Карта на културното наследство на Македонија",
@@ -129,7 +184,8 @@
       fieldDescription: "Историја и приказна *",
       fieldPastNote: "Како изгледало во минатото (опционално)",
       uploadMedia: "Прикачи фотографии, аудио или видео",
-      uploadHint: "JPG, PNG, WEBP, SVG, MP3, WAV, OGG, MP4, WEBM (до 60 MB вкупно)",
+      uploadHint:
+        "JPG, PNG, WEBP, SVG, MP3, WAV, OGG, MP4, WEBM (до 60 MB вкупно). Аудиото и документите се препишуваат автоматски; отштиклирајте „содржи текст“ за обични фотографии.",
       cancel: "Откажи",
       submitForReview: "Испрати на модерација",
       placeholderTitle: "пр., Старата камена чешма во Долно Маало",
@@ -197,6 +253,60 @@
       videoHeading: "Сите видеа",
       storiesHeading: "Приказни и историја",
       viewCategoryMediaBtn: "Види сè во оваа категорија",
+      aiAssistant: "AI асистент",
+      aiAssistantLead:
+        "Раскажете ја приказната или фотографирајте стар документ — AI ќе го препише и ќе подготви двојазичен запис што можете да го уредите.",
+      aiAddLead: "Раскажете го споменот или скенирајте белешка — AI ќе го претвори во текст за овој додаток.",
+      aiRecord: "Сними приказна",
+      aiStopRecord: "Запри снимање",
+      aiRecording: "Се снима… притиснете Запри кога ќе завршите.",
+      aiAudioFile: "Аудио запис",
+      aiImageFile: "Фотографија од текст",
+      aiImageHasText: "Фотографијата содржи текст → прочитај",
+      aiDraft: "Подготви запис",
+      aiDrafting: "Се подготвува записот…",
+      aiTranscribing: "Се препишува аудиото…",
+      aiReading: "Се чита фотографијата…",
+      aiSourcePlaceholder:
+        "…или напишете ја приказната овде. AI ќе ја среди во наслов, опис, место, период и категорија.",
+      aiDraftReady: "Записот е подготвен — прегледајте ги полињата пред да го испратите.",
+      aiDraftFailed: "AI записот не успеа:",
+      aiNeedText: "Најпрво додадете снимка, фотографија од текст или текст.",
+      aiMicDenied: "Пристапот до микрофонот е одбиен. Користете го копчето за аудио-датотека.",
+      aiMediaAdded: "Снимката е додадена во медиумите на записот.",
+      aiWillTranscribe: "се препишува автоматски",
+      aiContainsText: "содржи текст → прочитај",
+      aiNarrate: "Слушни (AI глас)",
+      aiNarrateBusy: "Се создава раскажување…",
+      aiReconstruct: "Замисли го минатото",
+      aiReconstructBusy: "Се слика минатото… (~1 мин)",
+      aiGeneratedCaption:
+        "AI-генерирана реконструкција — уметничка интерпретација, не историска фотографија.",
+      aiSemantic: "AI пребарување",
+      aiSemanticOn: "Семантичко AI пребарување — резултатите се подредени по значење.",
+      aiSemanticFailed: "AI пребарувањето не е достапно; прикажани се резултати по клучни зборови.",
+      aiTranscript: "Препис на документ (AI)",
+      aiAudioTranscript: "Препис на аудио (AI)",
+      aiTranslated: "AI преводот е додаден на записот.",
+      aiTranslateBtn: "✨ AI превод",
+      aiUnavailable: "AI функциите не се конфигурирани.",
+      aiAudioAdded: "Аудиото е препишано и додадено во приказната.",
+      aiOcrAdded: "Текстот е прочитан од фотографијата и додаден во приказната.",
+      uploadHintDetail: "Аудиото и документите се препишуваат автоматски; отштиклирајте „содржи текст“ за обични фотографии.",
+      aiUseInStory: "Внеси во приказна",
+      aiCopiedToStory: "Текстот е внесен во описот.",
+      aiReadNow: "Прочитај текст",
+      aiTranscribeNow: "Препиши",
+      aiTranscribedDone: "Препишано",
+      aiReadingDone: "Прочитан текст",
+      aiLangMk: "Македонски (mk)",
+      aiLangEn: "Англиски (en)",
+      aiLangAuto: "Автоматски",
+      publishDirectLabel:
+        "Објави директно на картата и зачувај во датотеки (отштиклирајте за редот за модерација)",
+      savePublishBtn: "Зачувај и објави на карта",
+      toastPublishedDirect: "Зачувано во датотеките и објавено на картата!",
+      toastAdditionPublishedDirect: "Зачувано во датотеките и додадено на точката!",
     },
   };
 
@@ -221,11 +331,16 @@
     leafletMap: null,
     markerLayer: null,
     usingFallbackMap: false,
+    semantic: false,
+    aiAvailable: false,
+    aiError: "",
   };
 
   const els = {
+    brandHomeBtn: document.getElementById("brandHomeBtn"),
     brandLatin: document.getElementById("brandLatin"),
     searchInput: document.getElementById("searchInput"),
+    semanticToggle: document.getElementById("semanticToggle"),
     langToggleBtn: document.getElementById("langToggleBtn"),
     moderatorBtn: document.getElementById("moderatorBtn"),
     pendingBadge: document.getElementById("pendingBadge"),
@@ -250,6 +365,17 @@
     addFilePreviewList: document.getElementById("addFilePreviewList"),
     addInfoFeedback: document.getElementById("addInfoFeedback"),
     addInfoSubmitBtn: document.getElementById("addInfoSubmitBtn"),
+    addOcrMedia: document.getElementById("addOcrMedia"),
+    addPreTranscripts: document.getElementById("addPreTranscripts"),
+    addPublishNow: document.getElementById("addPublishNow"),
+    addAiPanel: document.getElementById("addAiPanel"),
+    addAiStatus: document.getElementById("addAiStatus"),
+    addRecordBtn: document.getElementById("addRecordBtn"),
+    addAiAudioInput: document.getElementById("addAiAudioInput"),
+    addAiImageInput: document.getElementById("addAiImageInput"),
+    addAiImageIsText: document.getElementById("addAiImageIsText"),
+    addSpeechLanguage: document.getElementById("addSpeechLanguage"),
+    addSpeechLanguageField: document.getElementById("addSpeechLanguageField"),
     submitModal: document.getElementById("submitModal"),
     submitForm: document.getElementById("submitForm"),
     submitCategory: document.getElementById("submitCategory"),
@@ -263,6 +389,25 @@
     filePreviewList: document.getElementById("filePreviewList"),
     submitFeedback: document.getElementById("submitFeedback"),
     submitBtn: document.getElementById("submitBtn"),
+    submitOcrMedia: document.getElementById("submitOcrMedia"),
+    submitPreTranscripts: document.getElementById("submitPreTranscripts"),
+    submitPublishNow: document.getElementById("submitPublishNow"),
+    submitAiPanel: document.getElementById("submitAiPanel"),
+    submitAiStatus: document.getElementById("submitAiStatus"),
+    submitAiSource: document.getElementById("submitAiSource"),
+    submitRecordBtn: document.getElementById("submitRecordBtn"),
+    submitAiAudioInput: document.getElementById("submitAiAudioInput"),
+    submitAiImageInput: document.getElementById("submitAiImageInput"),
+    submitAiImageIsText: document.getElementById("submitAiImageIsText"),
+    submitSpeechLanguage: document.getElementById("submitSpeechLanguage"),
+    submitSpeechLanguageField: document.getElementById("submitSpeechLanguageField"),
+    submitUseTextBtn: document.getElementById("submitUseTextBtn"),
+    submitDraftBtn: document.getElementById("submitDraftBtn"),
+    submitTitleMk: document.getElementById("submitTitleMk"),
+    submitVillageMk: document.getElementById("submitVillageMk"),
+    submitEraMk: document.getElementById("submitEraMk"),
+    submitDescriptionMk: document.getElementById("submitDescriptionMk"),
+    submitPastNoteMk: document.getElementById("submitPastNoteMk"),
     modModal: document.getElementById("modModal"),
     modList: document.getElementById("modList"),
     toast: document.getElementById("toast"),
@@ -405,6 +550,415 @@
     return data;
   }
 
+  // ------------------------------------------------------------------ AI UI
+  function setAiStatus(el, message, kind) {
+    if (!el) return;
+    if (!message) {
+      el.textContent = "";
+      el.className = "ai-status hidden";
+      return;
+    }
+    el.textContent = message;
+    el.className = `ai-status ${kind || "info"}`;
+  }
+
+  function updateSemanticToggle() {
+    if (!els.semanticToggle) return;
+    els.semanticToggle.classList.toggle("active", state.semantic);
+    els.semanticToggle.setAttribute("aria-pressed", state.semantic ? "true" : "false");
+  }
+
+  function refreshAiUi() {
+    const on = state.aiAvailable;
+    [els.submitAiPanel, els.addAiPanel].forEach((panel) => {
+      if (panel) panel.classList.toggle("hidden", !on);
+    });
+    if (els.semanticToggle) els.semanticToggle.classList.toggle("hidden", !on);
+    if (!on) state.semantic = false;
+    updateSemanticToggle();
+  }
+
+  async function loadAiStatus() {
+    try {
+      const data = await fetchJson("/api/ai/status");
+      state.aiAvailable = !!data.available;
+      state.aiError = data.error || "";
+    } catch (err) {
+      state.aiAvailable = false;
+      state.aiError = err.message;
+    }
+    refreshAiUi();
+  }
+
+  function appendTextarea(el, text) {
+    if (!el || !text) return;
+    const current = el.value.trim();
+    el.value = current ? `${current}\n\n${text.trim()}` : text.trim();
+    el.dispatchEvent(new Event("input"));
+  }
+
+  function addFilesToInput(input, files) {
+    if (!input || !files.length) return;
+    const transfer = new DataTransfer();
+    Array.from(input.files || []).forEach((file) => transfer.items.add(file));
+    files.forEach((file) => {
+      const duplicate = Array.from(transfer.files).some(
+        (existing) => existing.name === file.name && existing.size === file.size
+      );
+      if (!duplicate) transfer.items.add(file);
+    });
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change"));
+  }
+
+  function isImageFile(file) {
+    return (file.type || "").startsWith("image/") || /\.(jpe?g|png|webp|gif|svg)$/i.test(file.name);
+  }
+
+  function isAudioFile(file) {
+    return (file.type || "").startsWith("audio/") || /\.(mp3|wav|ogg|m4a|aac|flac|opus)$/i.test(file.name);
+  }
+
+  const fileAutoSeen = new WeakMap();
+  const modalPreTranscripts = new WeakMap();
+
+  function fileKey(file) {
+    return `${file.name}:${file.size}:${file.lastModified || 0}`;
+  }
+
+  function getPreTranscriptsMap(listEl) {
+    if (!modalPreTranscripts.has(listEl)) modalPreTranscripts.set(listEl, {});
+    return modalPreTranscripts.get(listEl);
+  }
+
+  function renderMediaPreviews(input, listEl, options = {}) {
+    const files = Array.from((input && input.files) || []);
+    if (!files.length) {
+      listEl.innerHTML = "";
+      fileAutoSeen.set(listEl, new Set());
+      if (options.transcriptInput) options.transcriptInput.value = "{}";
+      return;
+    }
+    if (!fileAutoSeen.has(listEl)) fileAutoSeen.set(listEl, new Set());
+    const seen = fileAutoSeen.get(listEl);
+    const prevCheckboxes = new Map();
+    Array.from(listEl.querySelectorAll(".ocr-flag-checkbox")).forEach((box) => {
+      prevCheckboxes.set(box.getAttribute("data-filename"), box.checked);
+    });
+    const transcriptsMap = getPreTranscriptsMap(listEl);
+
+    listEl.innerHTML = files
+      .map((file, idx) => {
+        const mb = (file.size / (1024 * 1024)).toFixed(2);
+        const key = fileKey(file);
+        const alreadyDone = !!transcriptsMap[file.name];
+        let extra = "";
+        if (isImageFile(file)) {
+          // Default newly added images to checked so transcribable images are read automatically.
+          const isChecked = prevCheckboxes.has(file.name)
+            ? prevCheckboxes.get(file.name)
+            : !seen.has(key);
+          const checkedAttr = isChecked ? " checked" : "";
+          const actionBtn = state.aiAvailable
+            ? `<button type="button" class="btn btn-outline btn-xs preview-ai-btn" data-file-index="${idx}" data-ai-kind="ocr">📄 ${escapeHtml(
+                alreadyDone ? t("aiReadingDone") : t("aiReadNow")
+              )}</button>`
+            : "";
+          extra = `<label class="ocr-flag">
+            <input type="checkbox" class="ocr-flag-checkbox" data-filename="${escapeHtml(file.name)}"${checkedAttr} />
+            <span>${escapeHtml(t("aiContainsText"))}</span>
+          </label>${actionBtn}`;
+        } else if (isAudioFile(file)) {
+          const actionBtn = state.aiAvailable
+            ? `<button type="button" class="btn btn-outline btn-xs preview-ai-btn" data-file-index="${idx}" data-ai-kind="transcribe">🎙️ ${escapeHtml(
+                alreadyDone ? t("aiTranscribedDone") : t("aiTranscribeNow")
+              )}</button>`
+            : "";
+          extra = `<span class="file-note">🎙️ ${escapeHtml(
+            alreadyDone ? t("aiTranscribedDone") : t("aiWillTranscribe")
+          )}</span>${actionBtn}`;
+        }
+        return `<div class="file-row">
+          <span class="file-pill">${escapeHtml(file.name)} (${mb} MB)</span>
+          ${extra}
+        </div>`;
+      })
+      .join("");
+
+    const runActionForFile = async (file, kind, btn) => {
+      const targetTextarea = options.getTarget ? options.getTarget() : null;
+      const statusEl = options.statusEl || null;
+      if (btn) btn.disabled = true;
+      try {
+        let text = "";
+        if (kind === "ocr") {
+          setOcrFlag(listEl, file.name, true);
+          text = await ocrFile(file, targetTextarea, statusEl);
+        } else {
+          const lang = options.getLanguage ? options.getLanguage() : "mk";
+          text = await transcribeFile(file, targetTextarea, statusEl, lang);
+        }
+        if (text) {
+          transcriptsMap[file.name] = text;
+          if (options.transcriptInput) {
+            options.transcriptInput.value = JSON.stringify(transcriptsMap);
+          }
+          if (options.onTranscribed) options.onTranscribed(text, file);
+          if (btn) {
+            btn.textContent =
+              kind === "ocr" ? `✓ ${t("aiReadingDone")}` : `✓ ${t("aiTranscribedDone")}`;
+          }
+        }
+      } catch (err) {
+        if (statusEl) setAiStatus(statusEl, err.message, "error");
+        else showToast(err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    listEl.querySelectorAll(".preview-ai-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const idx = Number(btn.getAttribute("data-file-index"));
+        const file = files[idx];
+        if (!file) return;
+        await runActionForFile(file, btn.getAttribute("data-ai-kind"), btn);
+      });
+    });
+
+    if (state.aiAvailable && options.autoTranscribe !== false) {
+      files.forEach((file, idx) => {
+        const key = fileKey(file);
+        if (seen.has(key)) return;
+        seen.add(key);
+        const btn = listEl.querySelector(`.preview-ai-btn[data-file-index="${idx}"]`);
+        if (isAudioFile(file)) {
+          runActionForFile(file, "transcribe", btn);
+        } else if (isImageFile(file)) {
+          const box = listEl.querySelector(
+            `.ocr-flag-checkbox[data-filename="${CSS.escape(file.name)}"]`
+          );
+          if (box && box.checked) {
+            runActionForFile(file, "ocr", btn);
+          }
+        }
+      });
+    }
+  }
+
+  function collectOcrFlags(listEl) {
+    return Array.from(listEl.querySelectorAll(".ocr-flag-checkbox"))
+      .filter((box) => box.checked)
+      .map((box) => box.getAttribute("data-filename"));
+  }
+
+  function setOcrFlag(listEl, filename, checked) {
+    if (!listEl) return;
+    Array.from(listEl.querySelectorAll(".ocr-flag-checkbox")).forEach((box) => {
+      if (box.getAttribute("data-filename") === filename) box.checked = !!checked;
+    });
+  }
+
+  function addNoteTextarea() {
+    return els.addInfoForm ? els.addInfoForm.elements.namedItem("note") : null;
+  }
+
+  async function transcribeFile(file, textarea, statusEl, language = "mk") {
+    setAiStatus(statusEl, t("aiTranscribing"), "busy");
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("language", language || "mk");
+    const data = await fetchJson("/api/ai/transcribe", { method: "POST", body: formData });
+    appendTextarea(textarea, data.text);
+    setAiStatus(statusEl, "", "ok");
+    return data.text;
+  }
+
+  async function ocrFile(file, textarea, statusEl) {
+    setAiStatus(statusEl, t("aiReading"), "busy");
+    const formData = new FormData();
+    formData.append("file", file);
+    const data = await fetchJson("/api/ai/ocr", { method: "POST", body: formData });
+    appendTextarea(textarea, data.text);
+    setAiStatus(statusEl, "", "ok");
+    return data.text;
+  }
+
+  function createVoiceRecorder({ button, statusEl, onFile }) {
+    let recorder = null;
+    let chunks = [];
+    let stream = null;
+
+    const setLabel = (text) => {
+      const label = button.querySelector("[data-i18n]");
+      if (label) label.textContent = text;
+    };
+
+    return async function toggleRecording() {
+      if (recorder && recorder.state === "recording") {
+        recorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !window.MediaRecorder) {
+        setAiStatus(statusEl, t("aiMicDenied"), "error");
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (_err) {
+        setAiStatus(statusEl, t("aiMicDenied"), "error");
+        return;
+      }
+      const preferred = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+      const mimeType = preferred.find((type) => window.MediaRecorder.isTypeSupported(type)) || "";
+      try {
+        recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      } catch (_err) {
+        recorder = new MediaRecorder(stream);
+      }
+      chunks = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size) chunks.push(event.data);
+      };
+      recorder.onstop = async () => {
+        if (stream) stream.getTracks().forEach((track) => track.stop());
+        button.classList.remove("recording");
+        setLabel(t("aiRecord"));
+        const type = ((recorder && recorder.mimeType) || mimeType || "audio/webm").split(";")[0];
+        const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
+        const blob = new Blob(chunks, { type });
+        if (!blob.size) {
+          setAiStatus(statusEl, t("aiMicDenied"), "error");
+          return;
+        }
+        const file = new File([blob], `voice-story-${Date.now()}.${ext}`, { type });
+        try {
+          await onFile(file);
+        } catch (err) {
+          setAiStatus(statusEl, err.message, "error");
+        }
+      };
+      recorder.start();
+      button.classList.add("recording");
+      setLabel(t("aiStopRecord"));
+      setAiStatus(statusEl, t("aiRecording"), "busy");
+    };
+  }
+
+  function fillSubmitDraft(draft) {
+    const form = els.submitForm;
+    const set = (name, value) => {
+      const field = form.elements.namedItem(name);
+      if (field && value != null) field.value = String(value);
+    };
+    if (draft.title) set("title", draft.title);
+    if (draft.village) set("village", draft.village);
+    if (draft.era) set("era", draft.era);
+    if (draft.category) els.submitCategory.value = draft.category;
+    if (draft.description) set("description", draft.description);
+    if (draft.past_note) set("past_note", draft.past_note);
+    if (draft.region && window.AMANET_REGIONS.some((r) => r.id === draft.region)) {
+      els.submitRegion.value = draft.region;
+    }
+    if (typeof draft.lat === "number" && typeof draft.lng === "number") {
+      els.submitLat.value = draft.lat.toFixed(4);
+      els.submitLng.value = draft.lng.toFixed(4);
+    }
+    els.submitTitleMk.value = draft.title_mk || "";
+    els.submitVillageMk.value = draft.village_mk || "";
+    els.submitEraMk.value = draft.era_mk || "";
+    els.submitDescriptionMk.value = draft.description_mk || "";
+    els.submitPastNoteMk.value = draft.past_note_mk || "";
+  }
+
+  async function runDraft(statusEl) {
+    const text = els.submitAiSource.value.trim();
+    if (!text) {
+      setAiStatus(statusEl, t("aiNeedText"), "error");
+      return;
+    }
+    setAiStatus(statusEl, t("aiDrafting"), "busy");
+    try {
+      const data = await fetchJson("/api/ai/draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      fillSubmitDraft(data.draft || {});
+      setAiStatus(statusEl, t("aiDraftReady"), "ok");
+      showToast(t("aiDraftReady"));
+    } catch (err) {
+      setAiStatus(statusEl, `${t("aiDraftFailed")} ${err.message}`, "error");
+    }
+  }
+
+  function mediaTranscript(m) {
+    if (!m || !m.text_content) return "";
+    const heading = m.media_type === "audio" ? t("aiAudioTranscript") : t("aiTranscript");
+    return `<details class="media-transcript" open>
+      <summary>📄 ${escapeHtml(heading)}</summary>
+      <div class="media-transcript-body">${escapeHtml(m.text_content)}</div>
+    </details>`;
+  }
+
+  async function narrateEntry(entryId, button) {
+    const label = button.querySelector("[data-label]");
+    const original = label ? label.textContent : "";
+    button.disabled = true;
+    if (label) label.textContent = t("aiNarrateBusy");
+    try {
+      const data = await fetchJson("/api/ai/narrate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entry_id: entryId, lang: state.lang }),
+      });
+      const extra = document.getElementById("aiExtra");
+      if (extra) {
+        extra.insertAdjacentHTML(
+          "beforeend",
+          `<figure class="ai-figure">
+            <audio controls autoplay preload="auto" src="${escapeHtml(data.url)}"></audio>
+            <figcaption>🎙️ ${escapeHtml(data.caption)}</figcaption>
+          </figure>`
+        );
+      }
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      button.disabled = false;
+      if (label) label.textContent = original;
+    }
+  }
+
+  async function reconstructEntry(entryId, button) {
+    const label = button.querySelector("[data-label]");
+    const original = label ? label.textContent : "";
+    button.disabled = true;
+    if (label) label.textContent = t("aiReconstructBusy");
+    try {
+      const data = await fetchJson("/api/ai/reconstruct", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entry_id: entryId }),
+      });
+      const extra = document.getElementById("aiExtra");
+      if (extra) {
+        extra.insertAdjacentHTML(
+          "beforeend",
+          `<figure class="ai-figure">
+            <img src="${escapeHtml(data.url)}" alt="${escapeHtml(t("aiReconstruct"))}" />
+            <figcaption>🎨 ${escapeHtml(data.caption || t("aiGeneratedCaption"))}</figcaption>
+          </figure>`
+        );
+      }
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      button.disabled = false;
+      if (label) label.textContent = original;
+    }
+  }
+
   async function loadStats() {
     const data = await fetchJson("/api/stats");
     state.stats = data;
@@ -415,7 +969,27 @@
     const params = new URLSearchParams({ status: "approved" });
     if (state.region !== "all") params.set("region", state.region);
     if (state.category !== "all") params.set("category", state.category);
-    if (state.query.trim()) params.set("q", state.query.trim());
+    const queryText = state.query.trim();
+    if (queryText) params.set("q", queryText);
+
+    if (state.semantic && queryText && state.aiAvailable) {
+      const semanticParams = new URLSearchParams();
+      if (state.region !== "all") semanticParams.set("region", state.region);
+      if (state.category !== "all") semanticParams.set("category", state.category);
+      semanticParams.set("q", queryText);
+      semanticParams.set("limit", "20");
+      try {
+        const data = await fetchJson(`/api/search?${semanticParams.toString()}`);
+        state.entries = data.entries || [];
+        renderStories();
+        renderMapMarkers();
+        return;
+      } catch (_err) {
+        state.semantic = false;
+        updateSemanticToggle();
+        showToast(t("aiSemanticFailed"));
+      }
+    }
 
     const data = await fetchJson(`/api/entries?${params.toString()}`);
     state.entries = data.entries || [];
@@ -577,20 +1151,21 @@
         .map((m) => {
           const capText = mediaCaption(m);
           const cap = capText ? `<div class="media-caption">${escapeHtml(capText)}</div>` : "";
+          const transcript = mediaTranscript(m);
           if (m.media_type === "image") {
             return `<div class="media-item"><img src="${escapeHtml(m.url)}" alt="${escapeHtml(
               capText || "Heritage photo"
-            )}" />${cap}</div>`;
+            )}" />${cap}${transcript}</div>`;
           }
           if (m.media_type === "audio") {
             return `<div class="media-item"><audio controls preload="metadata" src="${escapeHtml(
               m.url
-            )}"></audio>${cap}</div>`;
+            )}"></audio>${cap}${transcript}</div>`;
           }
           if (m.media_type === "video") {
             return `<div class="media-item"><video controls preload="metadata" src="${escapeHtml(
               m.url
-            )}"></video>${cap}</div>`;
+            )}"></video>${cap}${transcript}</div>`;
           }
           return "";
         })
@@ -726,20 +1301,21 @@
     const meta = [item.storyTitle, item.era].filter(Boolean).join(" • ");
     const captionLine = [capText, meta ? `(${meta})` : ""].filter(Boolean).join(" ");
     const capHtml = captionLine ? `<div class="media-caption">${escapeHtml(captionLine)}</div>` : "";
+    const transcript = mediaTranscript(item);
     if (item.media_type === "image") {
       return `<div class="media-item"><img src="${escapeHtml(item.url)}" alt="${escapeHtml(
         capText || "Heritage photo"
-      )}" loading="lazy" />${capHtml}</div>`;
+      )}" loading="lazy" />${capHtml}${transcript}</div>`;
     }
     if (item.media_type === "audio") {
       return `<div class="media-item"><audio controls preload="metadata" src="${escapeHtml(
         item.url
-      )}"></audio>${capHtml}</div>`;
+      )}"></audio>${capHtml}${transcript}</div>`;
     }
     if (item.media_type === "video") {
       return `<div class="media-item"><video controls preload="metadata" src="${escapeHtml(
         item.url
-      )}"></video>${capHtml}</div>`;
+      )}"></video>${capHtml}${transcript}</div>`;
     }
     return "";
   }
@@ -938,10 +1514,21 @@
             <button id="headerAddInfoBtn" class="btn btn-primary btn-small" data-entry-id="${entry.id}" type="button">
               ${escapeHtml(t("addInfoBtn"))}
             </button>
+            ${
+              state.aiAvailable
+                ? `<button id="aiNarrateBtn" class="btn btn-outline btn-small ai-btn" type="button">
+                     <span aria-hidden="true">🔊</span> <span data-label>${escapeHtml(t("aiNarrate"))}</span>
+                   </button>
+                   <button id="aiReconstructBtn" class="btn btn-outline btn-small ai-btn" type="button">
+                     <span aria-hidden="true">🎨</span> <span data-label>${escapeHtml(t("aiReconstruct"))}</span>
+                   </button>`
+                : ""
+            }
           </div>
         </div>
       </div>
       ${renderMediaGallery(entry.media)}
+      <div id="aiExtra" class="ai-extra"></div>
       <p class="detail-story">${escapeHtml(descText)}</p>
       ${
         pastText
@@ -959,6 +1546,12 @@
     const viewCatBtn = document.getElementById("viewCategoryAllBtn");
     if (headerBtn) headerBtn.addEventListener("click", onAddClick);
     if (sectionBtn) sectionBtn.addEventListener("click", onAddClick);
+    const narrateBtn = document.getElementById("aiNarrateBtn");
+    if (narrateBtn) narrateBtn.addEventListener("click", () => narrateEntry(entry.id, narrateBtn));
+    const reconstructBtn = document.getElementById("aiReconstructBtn");
+    if (reconstructBtn) {
+      reconstructBtn.addEventListener("click", () => reconstructEntry(entry.id, reconstructBtn));
+    }
     if (viewCatBtn) {
       viewCatBtn.addEventListener("click", () => {
         const groups = groupEntriesByLocation(state.entries);
@@ -1170,6 +1763,7 @@
 
     els.map.innerHTML = `
       <svg id="fallbackSvg" class="svg-fallback-map" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet">
+        <image href="/static/amanet-logo.png" x="18" y="12" width="44" height="44" />
         <path d="M130,210 L210,120 L380,80 L570,95 L750,150 L820,250 L790,390 L660,460 L470,480 L280,505 L145,425 L105,315 Z"
               fill="#dfd1b4" stroke="#9f2a2b" stroke-width="3" />
         <text x="450" y="34" text-anchor="middle" font-family="Georgia, serif" font-size="20" fill="#4b3523">
@@ -1260,6 +1854,13 @@
                 placeholder="${escapeHtml(t("modNotePlaceholder"))}"
                 value="${escapeHtml(entry.moderator_note || "")}"
               />
+              ${
+                state.aiAvailable
+                  ? `<button class="btn btn-outline btn-small" data-kind="entry" data-action="ai-enrich" data-id="${entry.id}" type="button">${escapeHtml(
+                      t("aiTranslateBtn")
+                    )}</button>`
+                  : ""
+              }
               ${
                 entry.status !== "approved"
                   ? `<button class="btn btn-approve" data-kind="entry" data-action="approve" data-id="${entry.id}" type="button">${escapeHtml(
@@ -1364,6 +1965,21 @@
   }
 
   function wireEvents() {
+    if (els.brandHomeBtn) {
+      els.brandHomeBtn.addEventListener("click", () => {
+        state.region = "all";
+        state.category = "all";
+        state.query = "";
+        els.searchInput.value = "";
+        if (els.quickVillageSelect) els.quickVillageSelect.value = "";
+        renderFilterChips();
+        if (state.leafletMap && !state.usingFallbackMap) {
+          state.leafletMap.flyTo(MACEDONIA_CENTER, 8, { duration: 0.6 });
+        }
+        loadEntries();
+      });
+    }
+
     els.langToggleBtn.addEventListener("click", () => {
       state.lang = state.lang === "en" ? "mk" : "en";
       applyLanguage();
@@ -1377,6 +1993,16 @@
         loadEntries();
       }, 200);
     });
+
+    if (els.semanticToggle) {
+      els.semanticToggle.addEventListener("click", () => {
+        if (!state.aiAvailable) return;
+        state.semantic = !state.semantic;
+        updateSemanticToggle();
+        showToast(state.semantic ? t("aiSemanticOn") : "");
+        loadEntries();
+      });
+    }
 
     els.regionChips.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-region]");
@@ -1459,92 +2085,258 @@
       openModal("submitModal");
     });
 
+    const syncSubmitBtnLabel = () => {
+      const direct = !els.submitPublishNow || els.submitPublishNow.checked;
+      els.submitBtn.textContent = direct ? t("savePublishBtn") : t("submitForReview");
+    };
+    if (els.submitPublishNow) {
+      els.submitPublishNow.addEventListener("change", syncSubmitBtnLabel);
+    }
+
+    const syncAddBtnLabel = () => {
+      const direct = !els.addPublishNow || els.addPublishNow.checked;
+      els.addInfoSubmitBtn.textContent = direct ? t("savePublishBtn") : t("submitForReview");
+    };
+    if (els.addPublishNow) {
+      els.addPublishNow.addEventListener("change", syncAddBtnLabel);
+    }
+
     els.mediaFilesInput.addEventListener("change", () => {
-      const files = Array.from(els.mediaFilesInput.files || []);
-      if (files.length === 0) {
-        els.filePreviewList.innerHTML = "";
-        return;
-      }
-      els.filePreviewList.innerHTML = files
-        .map((f) => {
-          const mb = (f.size / (1024 * 1024)).toFixed(2);
-          return `<span class="file-pill">${escapeHtml(f.name)} (${mb} MB)</span>`;
-        })
-        .join("");
+      renderMediaPreviews(els.mediaFilesInput, els.filePreviewList, {
+        getTarget: () => els.submitAiSource,
+        statusEl: els.submitAiStatus,
+        getLanguage: () => (els.submitSpeechLanguage ? els.submitSpeechLanguage.value : "mk"),
+        transcriptInput: els.submitPreTranscripts,
+        onTranscribed: (text) => {
+          const descField = els.submitForm ? els.submitForm.elements.namedItem("description") : null;
+          if (descField && !descField.value.trim()) {
+            descField.value = text;
+          }
+        },
+      });
     });
 
     els.submitForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       els.submitFeedback.classList.add("hidden");
-      const originalLabel = t("submitForReview");
+      const direct = !els.submitPublishNow || els.submitPublishNow.checked;
+      const originalLabel = direct ? t("savePublishBtn") : t("submitForReview");
       els.submitBtn.disabled = true;
       els.submitBtn.textContent = t("submittingBtn");
 
       try {
+        els.submitOcrMedia.value = JSON.stringify(collectOcrFlags(els.filePreviewList));
+        if (els.submitPreTranscripts) {
+          els.submitPreTranscripts.value = JSON.stringify(
+            getPreTranscriptsMap(els.filePreviewList)
+          );
+        }
+        if (els.submitSpeechLanguageField && els.submitSpeechLanguage) {
+          els.submitSpeechLanguageField.value = els.submitSpeechLanguage.value || "mk";
+        }
         const formData = new FormData(els.submitForm);
-        await fetchJson("/api/entries", {
+        const result = await fetchJson("/api/entries", {
           method: "POST",
           body: formData,
         });
         els.submitForm.reset();
+        if (els.submitPublishNow) els.submitPublishNow.checked = true;
+        modalPreTranscripts.delete(els.filePreviewList);
+        fileAutoSeen.delete(els.filePreviewList);
         els.filePreviewList.innerHTML = "";
         els.submitLat.value = "41.6086";
         els.submitLng.value = "21.7453";
+        els.submitAiSource.value = "";
+        if (els.submitPreTranscripts) els.submitPreTranscripts.value = "{}";
+        setAiStatus(els.submitAiStatus, "", "ok");
         closeModal("submitModal");
-        showToast(t("toastSubmitted"));
-        await loadStats();
+
+        const entry = result.entry;
+        if (entry && entry.status === "approved") {
+          showToast(t("toastPublishedDirect"));
+          await refreshAll();
+          focusOnEntry(entry);
+        } else {
+          showToast(t("toastSubmitted"));
+          await loadStats();
+        }
+        const ai = result.ai || {};
+        if (ai.transcribed || ai.ocr) {
+          setTimeout(() => {
+            showToast(
+              [ai.ocr ? t("aiOcrAdded") : "", ai.transcribed ? t("aiAudioAdded") : ""]
+                .filter(Boolean)
+                .join(" ")
+            );
+          }, 2200);
+        } else if ((ai.warnings || []).length) {
+          setTimeout(() => showToast(ai.warnings[0]), 2200);
+        }
       } catch (err) {
         els.submitFeedback.textContent = err.message;
         els.submitFeedback.className = "form-feedback error";
         els.submitFeedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } finally {
         els.submitBtn.disabled = false;
-        els.submitBtn.textContent = originalLabel;
+        syncSubmitBtnLabel();
       }
     });
 
     els.addMediaFilesInput.addEventListener("change", () => {
-      const files = Array.from(els.addMediaFilesInput.files || []);
-      if (files.length === 0) {
-        els.addFilePreviewList.innerHTML = "";
-        return;
-      }
-      els.addFilePreviewList.innerHTML = files
-        .map((f) => {
-          const mb = (f.size / (1024 * 1024)).toFixed(2);
-          return `<span class="file-pill">${escapeHtml(f.name)} (${mb} MB)</span>`;
-        })
-        .join("");
+      renderMediaPreviews(els.addMediaFilesInput, els.addFilePreviewList, {
+        getTarget: addNoteTextarea,
+        statusEl: els.addAiStatus,
+        getLanguage: () => (els.addSpeechLanguage ? els.addSpeechLanguage.value : "mk"),
+        transcriptInput: els.addPreTranscripts,
+      });
     });
 
     els.addInfoForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       els.addInfoFeedback.classList.add("hidden");
       const entryId = els.addInfoEntryId.value;
-      const originalLabel = t("submitForReview");
+      const direct = !els.addPublishNow || els.addPublishNow.checked;
+      const originalLabel = direct ? t("savePublishBtn") : t("submitForReview");
       els.addInfoSubmitBtn.disabled = true;
       els.addInfoSubmitBtn.textContent = t("submittingBtn");
 
       try {
+        if (els.addOcrMedia) {
+          els.addOcrMedia.value = JSON.stringify(collectOcrFlags(els.addFilePreviewList));
+        }
+        if (els.addPreTranscripts) {
+          els.addPreTranscripts.value = JSON.stringify(
+            getPreTranscriptsMap(els.addFilePreviewList)
+          );
+        }
+        if (els.addSpeechLanguageField && els.addSpeechLanguage) {
+          els.addSpeechLanguageField.value = els.addSpeechLanguage.value || "mk";
+        }
         const formData = new FormData(els.addInfoForm);
-        await fetchJson(`/api/entries/${entryId}/additions`, {
+        const result = await fetchJson(`/api/entries/${entryId}/additions`, {
           method: "POST",
           body: formData,
         });
         els.addInfoForm.reset();
+        if (els.addPublishNow) els.addPublishNow.checked = true;
+        modalPreTranscripts.delete(els.addFilePreviewList);
+        fileAutoSeen.delete(els.addFilePreviewList);
         els.addFilePreviewList.innerHTML = "";
+        if (els.addPreTranscripts) els.addPreTranscripts.value = "{}";
+        setAiStatus(els.addAiStatus, "", "ok");
         closeModal("addInfoModal");
-        showToast(t("toastAdditionSubmitted"));
-        await loadStats();
+        if (result.addition && result.addition.status === "approved") {
+          showToast(t("toastAdditionPublishedDirect"));
+          await refreshAll();
+        } else {
+          showToast(t("toastAdditionSubmitted"));
+          await loadStats();
+        }
       } catch (err) {
         els.addInfoFeedback.textContent = err.message;
         els.addInfoFeedback.className = "form-feedback error";
         els.addInfoFeedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } finally {
         els.addInfoSubmitBtn.disabled = false;
-        els.addInfoSubmitBtn.textContent = originalLabel;
+        syncAddBtnLabel();
       }
     });
+
+    // ------------------------------------------------ AI assistant wiring
+    const submitRecorderToggle = createVoiceRecorder({
+      button: els.submitRecordBtn,
+      statusEl: els.submitAiStatus,
+      onFile: async (file) => {
+        addFilesToInput(els.mediaFilesInput, [file]);
+        showToast(t("aiMediaAdded"));
+      },
+    });
+    if (els.submitRecordBtn) {
+      els.submitRecordBtn.addEventListener("click", submitRecorderToggle);
+    }
+
+    if (els.submitAiAudioInput) {
+      els.submitAiAudioInput.addEventListener("change", () => {
+        const file = els.submitAiAudioInput.files[0];
+        if (!file) return;
+        addFilesToInput(els.mediaFilesInput, [file]);
+        els.submitAiAudioInput.value = "";
+      });
+    }
+
+    if (els.submitAiImageInput) {
+      els.submitAiImageInput.addEventListener("change", () => {
+        const file = els.submitAiImageInput.files[0];
+        if (!file) return;
+        const isText = !els.submitAiImageIsText || els.submitAiImageIsText.checked;
+        if (!isText) {
+          if (!fileAutoSeen.has(els.filePreviewList)) {
+            fileAutoSeen.set(els.filePreviewList, new Set());
+          }
+          fileAutoSeen.get(els.filePreviewList).add(fileKey(file));
+        }
+        addFilesToInput(els.mediaFilesInput, [file]);
+        els.submitAiImageInput.value = "";
+        setOcrFlag(els.filePreviewList, file.name, isText);
+        if (!isText) {
+          setAiStatus(els.submitAiStatus, "", "ok");
+        }
+      });
+    }
+
+    if (els.submitUseTextBtn) {
+      els.submitUseTextBtn.addEventListener("click", () => {
+        const text = els.submitAiSource ? els.submitAiSource.value.trim() : "";
+        if (!text) {
+          setAiStatus(els.submitAiStatus, t("aiNeedText"), "error");
+          return;
+        }
+        const descField = els.submitForm ? els.submitForm.elements.namedItem("description") : null;
+        appendTextarea(descField, text);
+        setAiStatus(els.submitAiStatus, t("aiCopiedToStory"), "ok");
+      });
+    }
+
+    if (els.submitDraftBtn) {
+      els.submitDraftBtn.addEventListener("click", () => runDraft(els.submitAiStatus));
+    }
+
+    const addRecorderToggle = createVoiceRecorder({
+      button: els.addRecordBtn,
+      statusEl: els.addAiStatus,
+      onFile: async (file) => {
+        addFilesToInput(els.addMediaFilesInput, [file]);
+      },
+    });
+    if (els.addRecordBtn) {
+      els.addRecordBtn.addEventListener("click", addRecorderToggle);
+    }
+
+    if (els.addAiAudioInput) {
+      els.addAiAudioInput.addEventListener("change", () => {
+        const file = els.addAiAudioInput.files[0];
+        if (!file) return;
+        addFilesToInput(els.addMediaFilesInput, [file]);
+        els.addAiAudioInput.value = "";
+      });
+    }
+
+    if (els.addAiImageInput) {
+      els.addAiImageInput.addEventListener("change", () => {
+        const file = els.addAiImageInput.files[0];
+        if (!file) return;
+        const isText = !els.addAiImageIsText || els.addAiImageIsText.checked;
+        if (!isText) {
+          if (!fileAutoSeen.has(els.addFilePreviewList)) {
+            fileAutoSeen.set(els.addFilePreviewList, new Set());
+          }
+          fileAutoSeen.get(els.addFilePreviewList).add(fileKey(file));
+        }
+        addFilesToInput(els.addMediaFilesInput, [file]);
+        els.addAiImageInput.value = "";
+        setOcrFlag(els.addFilePreviewList, file.name, isText);
+      });
+    }
 
     els.moderatorBtn.addEventListener("click", async () => {
       openModal("modModal");
@@ -1569,6 +2361,21 @@
       const kind = btn.getAttribute("data-kind") || "entry";
       const action = btn.getAttribute("data-action");
       btn.disabled = true;
+      if (action === "ai-enrich") {
+        try {
+          await fetchJson(`/api/entries/${itemId}/ai-enrich`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: "{}",
+          });
+          showToast(t("aiTranslated"));
+          await loadModeratorList();
+        } catch (err) {
+          showToast(err.message);
+          btn.disabled = false;
+        }
+        return;
+      }
       try {
         await handleModerationAction(kind, itemId, action, noteInput ? noteInput.value : "");
       } catch (err) {
@@ -1584,6 +2391,7 @@
     initMap();
     wireEvents();
     applyLanguage();
+    await loadAiStatus();
     await refreshAll();
   }
 

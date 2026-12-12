@@ -3,5 +3,6 @@ __pycache__/
 data/
 uploads/*
 !uploads/.gitkeep
+.env
 .DS_Store
 Thumbs.db
