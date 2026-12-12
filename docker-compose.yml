@@ -1,0 +1,22 @@
+services:
+  app:
+    build: .
+    cpus: 1.0
+    mem_limit: 1g
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8000"
+      AI_ENABLED: ${AI_ENABLED:-1}
+      VEZILKA_BASE_URL: ${VEZILKA_BASE_URL:-https://litellm.vezilka.ai/v1}
+      VEZILKA_API_KEY: ${VEZILKA_API_KEY:-}
+      QWEN_MODEL: ${QWEN_MODEL:-}
+      VEZILKA_TTS_VOICE: ${VEZILKA_TTS_VOICE:-}
+    volumes:
+      - ./.stack-data/data:/app/data
+      - ./.stack-data/uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
