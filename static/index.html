@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Amanet — Cultural Heritage Map of Macedonia</title>
+  <link rel="icon" type="image/png" href="/static/amanet-logo.png" />
+  <link rel="apple-touch-icon" href="/static/amanet-logo.png" />
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -23,35 +25,39 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-motif" aria-hidden="true">❖</div>
-      <div>
+    <button id="brandHomeBtn" class="brand brand-btn" type="button" title="Reset filters &amp; center map">
+      <img src="/static/amanet-logo.png" alt="Amanet logo" class="brand-logo" />
+      <div class="brand-copy">
         <h1 class="brand-title">АМАНЕТ <span id="brandLatin" class="brand-latin">/ AMANET</span></h1>
         <p class="brand-subtitle" data-i18n="subtitle">
           Living Cultural Heritage Map of Macedonia
         </p>
       </div>
-    </div>
+    </button>
 
-    <div class="search-wrap">
+    <div class="search-wrap" role="search">
+      <span class="search-icon" aria-hidden="true">🔍</span>
       <input
         id="searchInput"
         type="search"
         placeholder="Search village, fountain, family, story..."
         data-i18n-placeholder="searchPlaceholder"
       />
+      <button id="semanticToggle" class="semantic-toggle" type="button" title="Semantic search (AI)" aria-pressed="false">
+        ✨ <span data-i18n="aiSemantic">AI search</span>
+      </button>
     </div>
 
     <div class="topbar-actions">
-      <button id="langToggleBtn" class="btn btn-ghost" type="button" title="Switch language">
-        MK / EN
+      <button id="langToggleBtn" class="btn btn-outline topbar-lang" type="button" title="Switch language">
+        МК
       </button>
       <button id="moderatorBtn" class="btn btn-outline" type="button">
         <span data-i18n="modQueue">Moderator Queue</span>
         <span id="pendingBadge" class="badge">0</span>
       </button>
-      <button id="openSubmitBtn" class="btn btn-primary" type="button">
-        <span>+</span>
+      <button id="openSubmitBtn" class="btn btn-primary topbar-cta" type="button">
+        <span aria-hidden="true">+</span>
         <span data-i18n="shareHeritage">Share Heritage</span>
       </button>
     </div>
@@ -111,13 +117,53 @@
     <div class="modal-backdrop" data-close="addInfoModal"></div>
     <div class="modal-card modal-wide">
       <button class="modal-close" type="button" data-close="addInfoModal" aria-label="Close">✕</button>
-      <h2 id="addInfoHeading" class="modal-heading" data-i18n="addInfoTitle">
-        Add More Info &amp; Media to Pin
-      </h2>
-      <p id="addInfoTargetLabel" class="muted modal-lead"></p>
+      <div class="modal-brand-head">
+        <img src="/static/amanet-logo.png" alt="Amanet" class="modal-brand-logo" />
+        <div>
+          <h2 id="addInfoHeading" class="modal-heading" data-i18n="addInfoTitle">
+            Add More Info &amp; Media to Pin
+          </h2>
+          <p id="addInfoTargetLabel" class="muted modal-lead"></p>
+        </div>
+      </div>
+
+      <section id="addAiPanel" class="ai-panel hidden" aria-label="AI assistant">
+        <div class="ai-panel-head">
+          <span class="ai-spark" aria-hidden="true">✨</span>
+          <strong data-i18n="aiAssistant">AI Assistant</strong>
+          <span class="ai-badge">VEZILKA</span>
+        </div>
+        <p class="ai-lead" data-i18n="aiAddLead">
+          Speak your memory or scan a written note — AI turns it into text for this addition.
+        </p>
+        <div class="ai-actions">
+          <button id="addRecordBtn" class="btn btn-small btn-outline" type="button">
+            <span aria-hidden="true">●</span> <span data-i18n="aiRecord">Record story</span>
+          </button>
+          <label class="btn btn-small btn-outline" for="addAiAudioInput">
+            <span aria-hidden="true">🎙️</span> <span data-i18n="aiAudioFile">Audio file</span>
+          </label>
+          <input id="addAiAudioInput" class="hidden-file" type="file" accept="audio/*" />
+          <label class="btn btn-small btn-outline" for="addAiImageInput">
+            <span aria-hidden="true">📄</span> <span data-i18n="aiImageFile">Photo of text</span>
+          </label>
+          <input id="addAiImageInput" class="hidden-file" type="file" accept="image/*" />
+          <label class="ai-flag" for="addAiImageIsText">
+            <input id="addAiImageIsText" type="checkbox" checked />
+            <span data-i18n="aiImageHasText">Photo contains text → read it</span>
+          </label>
+          <select id="addSpeechLanguage" class="ai-lang-select" aria-label="Speech language">
+            <option value="mk" data-i18n="aiLangMk">Macedonian (mk)</option>
+            <option value="en" data-i18n="aiLangEn">English (en)</option>
+            <option value="auto" data-i18n="aiLangAuto">Auto-detect</option>
+          </select>
+        </div>
+        <div id="addAiStatus" class="ai-status hidden"></div>
+      </section>
 
       <form id="addInfoForm" class="heritage-form">
         <input id="addInfoEntryId" type="hidden" name="entry_id" />
+        <input id="addSpeechLanguageField" type="hidden" name="speech_language" value="mk" />
         <div class="form-grid">
           <label class="field">
             <span data-i18n="fieldContributor">Your Name</span>
@@ -159,10 +205,16 @@
           ></textarea>
         </label>
 
+        <input type="hidden" id="addOcrMedia" name="ocr_media" value="[]" />
+        <input type="hidden" id="addPreTranscripts" name="pre_transcripts" value="{}" />
+
         <div class="upload-box">
           <label class="upload-label" for="addMediaFilesInput">
             <strong>📷 🎙️ 🎬 <span data-i18n="uploadMedia">Attach Photos, Audio, or Video</span></strong>
-            <span class="muted" data-i18n="uploadHint">JPG, PNG, WEBP, SVG, MP3, WAV, OGG, MP4, WEBM (up to 60 MB total)</span>
+            <span class="muted" data-i18n="uploadHint">
+              JPG, PNG, WEBP, SVG, MP3, WAV, OGG, MP4, WEBM (up to 60 MB total). Audio and
+              document photos are transcribed automatically; uncheck "contains text" for plain photos.
+            </span>
           </label>
           <input
             id="addMediaFilesInput"
@@ -174,12 +226,19 @@
           <div id="addFilePreviewList" class="file-preview-list"></div>
         </div>
 
+        <label class="publish-option">
+          <input id="addPublishNow" name="publish_now" type="checkbox" value="1" checked />
+          <span data-i18n="publishDirectLabel">
+            Publish directly to the map &amp; save to archive files (uncheck to send to Moderator Queue)
+          </span>
+        </label>
+
         <div id="addInfoFeedback" class="form-feedback hidden"></div>
 
         <div class="form-actions">
           <button class="btn btn-ghost" type="button" data-close="addInfoModal" data-i18n="cancel">Cancel</button>
-          <button id="addInfoSubmitBtn" class="btn btn-primary" type="submit" data-i18n="submitForReview">
-            Submit for Moderation
+          <button id="addInfoSubmitBtn" class="btn btn-primary" type="submit" data-i18n="savePublishBtn">
+            Save &amp; Publish to Map
           </button>
         </div>
       </form>
@@ -191,14 +250,74 @@
     <div class="modal-backdrop" data-close="submitModal"></div>
     <div class="modal-card modal-wide">
       <button class="modal-close" type="button" data-close="submitModal" aria-label="Close">✕</button>
-      <h2 id="submitHeading" class="modal-heading" data-i18n="submitTitle">
-        Share a Cultural Heritage Memory
-      </h2>
-      <p class="muted modal-lead" data-i18n="submitLead">
-        Upload historical photos, audio stories, or videos of your village, old family, or local landmark. Submissions go to the Moderator Queue before publishing.
-      </p>
+      <div class="modal-brand-head">
+        <img src="/static/amanet-logo.png" alt="Amanet" class="modal-brand-logo" />
+        <div>
+          <h2 id="submitHeading" class="modal-heading" data-i18n="submitTitle">
+            Share a Cultural Heritage Memory
+          </h2>
+          <p class="muted modal-lead" data-i18n="submitLead">
+            Upload historical photos, audio stories, or videos of your village, old family, or local landmark. Audio and document images are transcribed automatically and saved to the archive.
+          </p>
+        </div>
+      </div>
+
+      <section id="submitAiPanel" class="ai-panel hidden" aria-label="AI assistant">
+        <div class="ai-panel-head">
+          <span class="ai-spark" aria-hidden="true">✨</span>
+          <strong data-i18n="aiAssistant">AI Assistant</strong>
+          <span class="ai-badge">VEZILKA</span>
+        </div>
+        <p class="ai-lead" data-i18n="aiAssistantLead">
+          Speak your story or photograph a written document — AI transcribes it and drafts a bilingual entry you can edit.
+        </p>
+        <div class="ai-actions">
+          <button id="submitRecordBtn" class="btn btn-small btn-outline" type="button">
+            <span aria-hidden="true">●</span> <span data-i18n="aiRecord">Record story</span>
+          </button>
+          <label class="btn btn-small btn-outline" for="submitAiAudioInput">
+            <span aria-hidden="true">🎙️</span> <span data-i18n="aiAudioFile">Audio file</span>
+          </label>
+          <input id="submitAiAudioInput" class="hidden-file" type="file" accept="audio/*" />
+          <label class="btn btn-small btn-outline" for="submitAiImageInput">
+            <span aria-hidden="true">📄</span> <span data-i18n="aiImageFile">Photo of text</span>
+          </label>
+          <input id="submitAiImageInput" class="hidden-file" type="file" accept="image/*" />
+          <label class="ai-flag" for="submitAiImageIsText">
+            <input id="submitAiImageIsText" type="checkbox" checked />
+            <span data-i18n="aiImageHasText">Photo contains text → read it</span>
+          </label>
+          <select id="submitSpeechLanguage" class="ai-lang-select" aria-label="Speech language">
+            <option value="mk" data-i18n="aiLangMk">Macedonian (mk)</option>
+            <option value="en" data-i18n="aiLangEn">English (en)</option>
+            <option value="auto" data-i18n="aiLangAuto">Auto-detect</option>
+          </select>
+          <button id="submitUseTextBtn" class="btn btn-small btn-outline" type="button">
+            <span aria-hidden="true">↳</span> <span data-i18n="aiUseInStory">Use in story</span>
+          </button>
+          <button id="submitDraftBtn" class="btn btn-small btn-primary" type="button">
+            <span aria-hidden="true">✨</span> <span data-i18n="aiDraft">Draft entry</span>
+          </button>
+        </div>
+        <textarea
+          id="submitAiSource"
+          class="ai-source"
+          rows="3"
+          placeholder="…or type or paste the story here. AI will structure it into a title, description, place, era and category."
+          data-i18n-placeholder="aiSourcePlaceholder"
+        ></textarea>
+        <div id="submitAiStatus" class="ai-status hidden"></div>
+      </section>
 
       <form id="submitForm" class="heritage-form">
+        <input type="hidden" name="title_mk" id="submitTitleMk" value="" />
+        <input type="hidden" name="village_mk" id="submitVillageMk" value="" />
+        <input type="hidden" name="era_mk" id="submitEraMk" value="" />
+        <input type="hidden" name="description_mk" id="submitDescriptionMk" value="" />
+        <input type="hidden" name="past_note_mk" id="submitPastNoteMk" value="" />
+        <input type="hidden" id="submitOcrMedia" name="ocr_media" value="[]" />
+        <input type="hidden" id="submitPreTranscripts" name="pre_transcripts" value="{}" />
+        <input type="hidden" id="submitSpeechLanguageField" name="speech_language" value="mk" />
         <div class="form-grid">
           <label class="field">
             <span data-i18n="fieldTitle">Title *</span>
@@ -294,7 +413,10 @@
         <div class="upload-box">
           <label class="upload-label" for="mediaFilesInput">
             <strong>📷 🎙️ 🎬 <span data-i18n="uploadMedia">Attach Photos, Audio, or Video</span></strong>
-            <span class="muted" data-i18n="uploadHint">JPG, PNG, WEBP, SVG, MP3, WAV, OGG, MP4, WEBM (up to 60 MB total)</span>
+            <span class="muted" data-i18n="uploadHint">
+              JPG, PNG, WEBP, SVG, MP3, WAV, OGG, MP4, WEBM (up to 60 MB total). Audio and
+              document photos are transcribed automatically; uncheck "contains text" for plain photos.
+            </span>
           </label>
           <input
             id="mediaFilesInput"
@@ -306,12 +428,19 @@
           <div id="filePreviewList" class="file-preview-list"></div>
         </div>
 
+        <label class="publish-option">
+          <input id="submitPublishNow" name="publish_now" type="checkbox" value="1" checked />
+          <span data-i18n="publishDirectLabel">
+            Publish directly to the map &amp; save to archive files (uncheck to send to Moderator Queue)
+          </span>
+        </label>
+
         <div id="submitFeedback" class="form-feedback hidden"></div>
 
         <div class="form-actions">
           <button class="btn btn-ghost" type="button" data-close="submitModal" data-i18n="cancel">Cancel</button>
-          <button id="submitBtn" class="btn btn-primary" type="submit" data-i18n="submitForReview">
-            Submit for Moderation
+          <button id="submitBtn" class="btn btn-primary" type="submit" data-i18n="savePublishBtn">
+            Save &amp; Publish to Map
           </button>
         </div>
       </form>
@@ -324,13 +453,16 @@
     <div class="modal-card modal-wide">
       <button class="modal-close" type="button" data-close="modModal" aria-label="Close">✕</button>
       <div class="mod-header">
-        <div>
-          <h2 id="modHeading" class="modal-heading" data-i18n="modHeading">
-            Moderator Review Queue
-          </h2>
-          <p class="muted" data-i18n="modLead">
-            Verify cultural heritage submissions before they appear publicly on the map.
-          </p>
+        <div class="modal-brand-head">
+          <img src="/static/amanet-logo.png" alt="Amanet" class="modal-brand-logo" />
+          <div>
+            <h2 id="modHeading" class="modal-heading" data-i18n="modHeading">
+              Moderator Review Queue
+            </h2>
+            <p class="muted" data-i18n="modLead">
+              Verify cultural heritage submissions before they appear publicly on the map.
+            </p>
+          </div>
         </div>
         <div class="mod-tabs" role="tablist">
           <button class="mod-tab active" data-mod-status="pending" type="button" data-i18n="tabPending">Pending</button>
