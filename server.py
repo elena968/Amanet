@@ -91,6 +91,170 @@ SEED_ENTRIES: list[dict[str, Any]] = [
         ],
     },
     {
+        "title": "Vevchani Masquerade Costumes & Hemp Weaving",
+        "title_mk": "Вевчанските маски и ткаењето на коноп",
+        "village": "Vevchani",
+        "village_mk": "Вевчани",
+        "region": "southwest",
+        "lat": 41.2406,
+        "lng": 20.5931,
+        "era": "1930s",
+        "era_mk": "1930-ти",
+        "category": "crafts",
+        "description": (
+            "Every January, Vevchani households prepared wool and hemp costumes for the "
+            "Vasilichari masquerade. Grandmothers wove the thick cloth on wooden looms and "
+            "embroidered protective motifs on sleeves and aprons to welcome the new year."
+        ),
+        "description_mk": (
+            "Секој јануари, вевчанските домаќинства подготвувале волнени и конопени костими за "
+            "василичарската маскарада. Бабите ткаеле дебела ткаенина на дрвени разбои и везеле "
+            "заштитни мотиви на ракавите и престилките за добредојде на новата година."
+        ),
+        "past_note": (
+            "Older costume pieces are still kept in carved wooden chests; some sheep-wool "
+            "masks were repaired every generation rather than replaced."
+        ),
+        "past_note_mk": (
+            "Стари делови од костимите сè уште се чуваат во резбани дрвени сандаци; некои "
+            "маски од овча волна се поправале секоја генерација наместо да се заменат."
+        ),
+        "contributor_name": "Evgenija Uzunova",
+        "contributor_name_mk": "Евгенија Узунова",
+        "status": "approved",
+        "media": [
+            {
+                "media_type": "image",
+                "url": "/static/sample-media/krushevo-house.svg",
+                "caption": "Woven costume & embroidery motif kept by a Vevchani family (reconstruction)",
+                "caption_mk": "Ткаен костим и везен мотив чуван од вевчанско семејство (реконструкција)",
+            }
+        ],
+    },
+    {
+        "title": "Oral Memory: The 1924 Gathering at Gorna Cheshma",
+        "title_mk": "Усно предание: собирот од 1924 г. кај Горна чешма",
+        "village": "Vevchani",
+        "village_mk": "Вевчани",
+        "region": "southwest",
+        "lat": 41.2406,
+        "lng": 20.5931,
+        "era": "1920s",
+        "era_mk": "1920-ти",
+        "category": "audio_oral",
+        "description": (
+            "In this recorded family memory, elders describe how the whole neighborhood "
+            "gathered at Gorna Cheshma after the summer harvest. Water was shared in a strict "
+            "order, and the youngest children carried the first copper pitchers home."
+        ),
+        "description_mk": (
+            "Во ова запишано семејно сеќавање, старите раскажуваат како целото маало се "
+            "собирало кај Горна чешма по летната жетва. Водата се делела по строг ред, а "
+            "најмалите деца ги носеле првите бакарни ѓумови дома."
+        ),
+        "past_note": (
+            "The recording was made in a family kitchen and still carries the sound of the "
+            "fountain trough in the background."
+        ),
+        "past_note_mk": (
+            "Снимката е направена во семејна кујна и во позадината сè уште се слуша звукот "
+            "од коритото на чешмата."
+        ),
+        "contributor_name": "Kosta Poposki",
+        "contributor_name_mk": "Коста Попоски",
+        "status": "approved",
+        "media": [
+            {
+                "media_type": "audio",
+                "url": "/static/sample-media/heritage-chime.wav",
+                "caption": "Oral memory: the fountain and the 1924 gathering (sample recording)",
+                "caption_mk": "Усно предание: чешмата и собирот од 1924 г. (примерок од запис)",
+            }
+        ],
+    },
+    {
+        "title": "Bitola Studio Portraits & the Photographers' Guild",
+        "title_mk": "Битолските студиски портрети и фотографскиот еснаф",
+        "village": "Bitola",
+        "village_mk": "Битола",
+        "region": "pelagonia",
+        "lat": 41.0314,
+        "lng": 21.3347,
+        "era": "1910s",
+        "era_mk": "1910-ти",
+        "category": "family",
+        "description": (
+            "At the start of the twentieth century, Bitola's photographers' guild produced "
+            "carefully posed family portraits on Sirok Sokak. Families wore their finest town "
+            "clothes, and the finished photographs were sent to relatives working abroad."
+        ),
+        "description_mk": (
+            "На почетокот на дваесеттиот век, битолскиот фотографски еснаф изработувал внимателно "
+            "поставени семејни портрети на Широк Сокак. Семејствата носеле најубава градска облека, "
+            "а готовите фотографии ги праќале до роднините што работеле во странство."
+        ),
+        "past_note": (
+            "Glass-plate negatives from several studios survived in family attics and were later "
+            "copied by the Bitola museum."
+        ),
+        "past_note_mk": (
+            "Стаклени негативи од неколку студија преживеале во семејни тавани и подоцна биле "
+            "копирани од Битолскиот музеј."
+        ),
+        "contributor_name": "Ana Petrusheva",
+        "contributor_name_mk": "Ана Петрушева",
+        "status": "approved",
+        "media": [
+            {
+                "media_type": "image",
+                "url": "/static/sample-media/galichnik-family.svg",
+                "caption": "Studio portrait style of a Bitola family (reconstruction)",
+                "caption_mk": "Стил на студиски портрет на битолско семејство (реконструкција)",
+            }
+        ],
+    },
+    {
+        "title": "Sirok Sokak Coffeehouse Songs",
+        "title_mk": "Песните на битолските кафеани на Широк Сокак",
+        "village": "Bitola",
+        "village_mk": "Битола",
+        "region": "pelagonia",
+        "lat": 41.0314,
+        "lng": 21.3347,
+        "era": "1930s",
+        "era_mk": "1930-ти",
+        "category": "audio_oral",
+        "description": (
+            "Café musicians on Sirok Sokak played clarinet and tambura melodies that mixed "
+            "Ottoman, Balkan and European influences. Regular guests remembered whole song "
+            "cycles and passed them on to the next generation of players."
+        ),
+        "description_mk": (
+            "Кафеанските музичари на Широк Сокак свиреле кларинет и тамбура, мешајќи османлиски, "
+            "балкански и европски влијанија. Постојаните гости паметеле цели циклуси песни и ги "
+            "предавале на следната генерација музичари."
+        ),
+        "past_note": (
+            "The old coffeehouses closed one by one after the 1960s, but their song repertoire "
+            "is still played at Bitola weddings."
+        ),
+        "past_note_mk": (
+            "Старите кафеани се затворале една по една по 1960-тите, но нивниот репертоар сè "
+            "уште се свири на битолските свадби."
+        ),
+        "contributor_name": "Marija Ristevska",
+        "contributor_name_mk": "Марија Ристевска",
+        "status": "approved",
+        "media": [
+            {
+                "media_type": "audio",
+                "url": "/static/sample-media/heritage-chime.wav",
+                "caption": "Reconstructed coffeehouse melody (sample tone)",
+                "caption_mk": "Реконструирана кафеанска мелодија (примерок од тон)",
+            }
+        ],
+    },
+    {
         "title": "Petrovi Family Portrait Before Migration (Pechalba)",
         "title_mk": "Семејниот портрет на Петрови пред печалбата",
         "village": "Galichnik",
@@ -375,6 +539,317 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+# Macedonian Cyrillic ↔ Latin transliteration. The Latin side uses the ASCII
+# digraphs already used by the sample data (Vevchani, Krushevo, Galichnik).
+CYRILLIC_TO_LATIN_MAP = {
+    "А": "A",
+    "а": "a",
+    "Б": "B",
+    "б": "b",
+    "В": "V",
+    "в": "v",
+    "Г": "G",
+    "г": "g",
+    "Д": "D",
+    "д": "d",
+    "Ѓ": "Gj",
+    "ѓ": "gj",
+    "Е": "E",
+    "е": "e",
+    "Ж": "Zh",
+    "ж": "zh",
+    "З": "Z",
+    "з": "z",
+    "Ѕ": "Dz",
+    "ѕ": "dz",
+    "И": "I",
+    "и": "i",
+    "Ј": "J",
+    "ј": "j",
+    "К": "K",
+    "к": "k",
+    "Л": "L",
+    "л": "l",
+    "Љ": "Lj",
+    "љ": "lj",
+    "М": "M",
+    "м": "m",
+    "Н": "N",
+    "н": "n",
+    "Њ": "Nj",
+    "њ": "nj",
+    "О": "O",
+    "о": "o",
+    "П": "P",
+    "п": "p",
+    "Р": "R",
+    "р": "r",
+    "С": "S",
+    "с": "s",
+    "Т": "T",
+    "т": "t",
+    "Ќ": "Kj",
+    "ќ": "kj",
+    "У": "U",
+    "у": "u",
+    "Ф": "F",
+    "ф": "f",
+    "Х": "H",
+    "х": "h",
+    "Ц": "C",
+    "ц": "c",
+    "Ч": "Ch",
+    "ч": "ch",
+    "Џ": "Dzh",
+    "џ": "dzh",
+    "Ш": "Sh",
+    "ш": "sh",
+    "Ѐ": "E",
+    "ѐ": "e",
+    "Ѝ": "I",
+    "ѝ": "i",
+}
+CYRILLIC_TO_LATIN_TABLE = str.maketrans(CYRILLIC_TO_LATIN_MAP)
+
+LATIN_TO_CYRILLIC_MAP = {
+    "A": "А",
+    "a": "а",
+    "B": "Б",
+    "b": "б",
+    "V": "В",
+    "v": "в",
+    "G": "Г",
+    "g": "г",
+    "D": "Д",
+    "d": "д",
+    "E": "Е",
+    "e": "е",
+    "Z": "З",
+    "z": "з",
+    "I": "И",
+    "i": "и",
+    "J": "Ј",
+    "j": "ј",
+    "K": "К",
+    "k": "к",
+    "L": "Л",
+    "l": "л",
+    "M": "М",
+    "m": "м",
+    "N": "Н",
+    "n": "н",
+    "O": "О",
+    "o": "о",
+    "P": "П",
+    "p": "п",
+    "R": "Р",
+    "r": "р",
+    "S": "С",
+    "s": "с",
+    "T": "Т",
+    "t": "т",
+    "U": "У",
+    "u": "у",
+    "F": "Ф",
+    "f": "ф",
+    "H": "Х",
+    "h": "х",
+    "C": "Ц",
+    "c": "ц",
+    "Č": "Ч",
+    "č": "ч",
+    "Ć": "Ќ",
+    "ć": "ќ",
+    "Š": "Ш",
+    "š": "ш",
+    "Ž": "Ж",
+    "ž": "ж",
+    "Đ": "Ѓ",
+    "đ": "ѓ",
+    "Ǵ": "Ѓ",
+    "ǵ": "ѓ",
+    "DŽ": "Џ",
+    "Dž": "Џ",
+    "dž": "џ",
+    "DZ": "Ѕ",
+    "Dz": "Ѕ",
+    "dz": "ѕ",
+    "LJ": "Љ",
+    "Lj": "Љ",
+    "lj": "љ",
+    "NJ": "Њ",
+    "Nj": "Њ",
+    "nj": "њ",
+    "KJ": "Ќ",
+    "Kj": "Ќ",
+    "kj": "ќ",
+    "GJ": "Ѓ",
+    "Gj": "Ѓ",
+    "gj": "ѓ",
+    "ZH": "Ж",
+    "Zh": "Ж",
+    "zh": "ж",
+    "CH": "Ч",
+    "Ch": "Ч",
+    "ch": "ч",
+    "SH": "Ш",
+    "Sh": "Ш",
+    "sh": "ш",
+    "DZH": "Џ",
+    "Dzh": "Џ",
+    "dzh": "џ",
+}
+LATIN_TO_CYRILLIC_PATTERN = re.compile(
+    "|".join(
+        re.escape(key)
+        for key in sorted(LATIN_TO_CYRILLIC_MAP, key=len, reverse=True)
+    )
+)
+CYRILLIC_PATTERN = re.compile(r"[\u0400-\u04FF]")
+
+ENTRY_BILINGUAL_FIELDS = (
+    "title",
+    "village",
+    "era",
+    "description",
+    "past_note",
+    "contributor_name",
+)
+ADDITION_BILINGUAL_FIELDS = (
+    "contributor_name",
+    "era",
+    "note",
+    "past_note",
+)
+
+
+def to_latin_script(text: str) -> str:
+    """Convert Macedonian Cyrillic characters to Latin, leaving other text intact."""
+    return str(text or "").translate(CYRILLIC_TO_LATIN_TABLE)
+
+
+def to_cyrillic_script(text: str) -> str:
+    """Convert Latin characters (including Macedonian digraphs) to Cyrillic."""
+
+    def replace(match: re.Match[str]) -> str:
+        return LATIN_TO_CYRILLIC_MAP[match.group(0)]
+
+    return LATIN_TO_CYRILLIC_PATTERN.sub(replace, str(text or ""))
+
+
+def contains_cyrillic(text: str) -> bool:
+    return bool(text and CYRILLIC_PATTERN.search(str(text)))
+
+
+def bilingual_text(base: str, mk: str = "") -> tuple[str, str]:
+    """Return the Latin and Cyrillic pair for one value, deriving the missing side.
+
+    The submitted text is never discarded: whichever script was written is kept
+    on its own side and the other is transliterated. If both are supplied, they
+    are used as-is.
+    """
+    base = str(base or "")
+    mk = str(mk or "")
+    if base and mk:
+        return base, mk
+    if base:
+        if contains_cyrillic(base):
+            return to_latin_script(base), base
+        return base, to_cyrillic_script(base)
+    if mk:
+        return (to_latin_script(mk) if contains_cyrillic(mk) else mk), mk
+    return "", ""
+
+
+def media_caption_values(caption: Any, caption_mk: Any = "") -> tuple[str, str]:
+    """Bilingual captions for media, leaving file names readable in both modes."""
+    base = str(caption or "")
+    mk = str(caption_mk or "")
+    if base and Path(base).suffix.lower() in ALLOWED_MEDIA_EXTENSIONS:
+        if mk:
+            return base, mk
+        if contains_cyrillic(base):
+            return to_latin_script(base), base
+        return base, base
+    return bilingual_text(base, mk)
+
+
+def repair_bilingual_defaults(conn: sqlite3.Connection) -> None:
+    """Fix *_mk values generated from the English fallback labels.
+
+    Rows created before transliteration existed used "Community Contributor"
+    and "Undated"; a literal transliteration would produce nonsense, so map
+    them to their proper Macedonian labels.
+    """
+    for table in ("entries", "contributions"):
+        conn.execute(
+            f"""
+            UPDATE {table}
+            SET contributor_name_mk = 'Член на заедницата'
+            WHERE contributor_name = 'Community Contributor'
+              AND contributor_name_mk <> 'Член на заедницата'
+            """
+        )
+        conn.execute(
+            f"""
+            UPDATE {table}
+            SET era_mk = 'Недатирано'
+            WHERE era = 'Undated' AND era_mk <> 'Недатирано'
+            """
+        )
+
+
+def bilingual_values(
+    payload: dict[str, Any], fields: tuple[str, ...]
+) -> dict[str, str]:
+    """Return base (English/Latin) and _mk (Cyrillic) values for each field.
+
+    If the submitted value is Cyrillic, the original is kept as the Macedonian
+    value and a Latin transliteration becomes the base value. If it is Latin,
+    the original stays as the base value and a Cyrillic transliteration is
+    generated for Macedonian mode. Explicitly supplied *_mk values win.
+    """
+    values: dict[str, str] = {}
+    for field in fields:
+        base, mk = bilingual_text(payload.get(field, ""), payload.get(f"{field}_mk", ""))
+        values[field] = base
+        values[f"{field}_mk"] = mk
+    return values
+
+
+def backfill_bilingual_rows(
+    conn: sqlite3.Connection,
+    table: str,
+    id_column: str,
+    fields: tuple[str, ...],
+) -> None:
+    """Fill missing *_mk columns for rows created before transliteration existed."""
+    columns = [id_column]
+    for field in fields:
+        columns.extend([field, f"{field}_mk"])
+    rows = conn.execute(
+        f"SELECT {', '.join(columns)} FROM {table}"
+    ).fetchall()
+    for row in rows:
+        updates: dict[str, str] = {}
+        for field in fields:
+            base = row[field] or ""
+            mk = row[f"{field}_mk"] or ""
+            if mk or not base:
+                continue
+            if contains_cyrillic(base):
+                updates[field] = to_latin_script(base)
+                updates[f"{field}_mk"] = base
+            else:
+                updates[f"{field}_mk"] = to_cyrillic_script(base)
+        if updates:
+            assignments = ", ".join(f"{name} = ?" for name in updates)
+            conn.execute(
+                f"UPDATE {table} SET {assignments} WHERE {id_column} = ?",
+                (*updates.values(), row[id_column]),
+            )
+
+
 @contextmanager
 def _db_conn(db_path: Path):
     conn = sqlite3.connect(db_path, timeout=15.0)
@@ -394,6 +869,62 @@ def _ensure_columns(conn: sqlite3.Connection, table: str, columns: dict[str, str
     for col_name, col_def in columns.items():
         if col_name not in existing:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {col_name} {col_def}")
+
+
+def _insert_seed_entry(conn: sqlite3.Connection, item: dict[str, Any], now: str) -> int:
+    """Insert one curated sample entry together with its media."""
+    cur = conn.execute(
+        """
+        INSERT INTO entries (
+            title, title_mk, village, village_mk, region, lat, lng,
+            era, era_mk, category, description, description_mk,
+            past_note, past_note_mk, contributor_name, contributor_name_mk,
+            status, moderator_note, created_at, moderated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            item["title"],
+            item.get("title_mk", ""),
+            item["village"],
+            item.get("village_mk", ""),
+            item["region"],
+            item["lat"],
+            item["lng"],
+            item["era"],
+            item.get("era_mk", ""),
+            item["category"],
+            item["description"],
+            item.get("description_mk", ""),
+            item["past_note"],
+            item.get("past_note_mk", ""),
+            item["contributor_name"],
+            item.get("contributor_name_mk", ""),
+            item["status"],
+            "",
+            now,
+            now if item["status"] == "approved" else None,
+        ),
+    )
+    entry_id = int(cur.lastrowid)
+    for m in item.get("media", []):
+        conn.execute(
+            """
+            INSERT INTO media_items (
+                entry_id, media_type, url, caption, caption_mk,
+                original_name, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                entry_id,
+                m["media_type"],
+                m["url"],
+                m.get("caption", ""),
+                m.get("caption_mk", ""),
+                Path(m["url"]).name,
+                now,
+            ),
+        )
+    return entry_id
 
 
 def init_db(db_path: Path, seed: bool = True) -> None:
@@ -431,9 +962,13 @@ def init_db(db_path: Path, seed: bool = True) -> None:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 entry_id INTEGER NOT NULL,
                 contributor_name TEXT NOT NULL DEFAULT 'Community Contributor',
+                contributor_name_mk TEXT NOT NULL DEFAULT '',
                 era TEXT NOT NULL DEFAULT '',
+                era_mk TEXT NOT NULL DEFAULT '',
                 note TEXT NOT NULL DEFAULT '',
+                note_mk TEXT NOT NULL DEFAULT '',
                 past_note TEXT NOT NULL DEFAULT '',
+                past_note_mk TEXT NOT NULL DEFAULT '',
                 status TEXT NOT NULL DEFAULT 'pending',
                 moderator_note TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL,
@@ -477,96 +1012,67 @@ def init_db(db_path: Path, seed: bool = True) -> None:
                 "contribution_id": "INTEGER",
             },
         )
+        _ensure_columns(
+            conn,
+            "contributions",
+            {
+                "contributor_name_mk": "TEXT NOT NULL DEFAULT ''",
+                "era_mk": "TEXT NOT NULL DEFAULT ''",
+                "note_mk": "TEXT NOT NULL DEFAULT ''",
+                "past_note_mk": "TEXT NOT NULL DEFAULT ''",
+            },
+        )
 
         if seed:
-            count = conn.execute("SELECT COUNT(*) FROM entries").fetchone()[0]
-            if count == 0:
-                now = utc_now_iso()
-                for item in SEED_ENTRIES:
-                    cur = conn.execute(
-                        """
-                        INSERT INTO entries (
-                            title, title_mk, village, village_mk, region, lat, lng,
-                            era, era_mk, category, description, description_mk,
-                            past_note, past_note_mk, contributor_name, contributor_name_mk,
-                            status, moderator_note, created_at, moderated_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                        (
-                            item["title"],
-                            item.get("title_mk", ""),
-                            item["village"],
-                            item.get("village_mk", ""),
-                            item["region"],
-                            item["lat"],
-                            item["lng"],
-                            item["era"],
-                            item.get("era_mk", ""),
-                            item["category"],
-                            item["description"],
-                            item.get("description_mk", ""),
-                            item["past_note"],
-                            item.get("past_note_mk", ""),
-                            item["contributor_name"],
-                            item.get("contributor_name_mk", ""),
-                            item["status"],
-                            "",
-                            now,
-                            now if item["status"] == "approved" else None,
-                        ),
-                    )
-                    entry_id = cur.lastrowid
-                    for m in item.get("media", []):
-                        conn.execute(
-                            """
-                            INSERT INTO media_items (
-                                entry_id, media_type, url, caption, caption_mk,
-                                original_name, created_at
-                            ) VALUES (?, ?, ?, ?, ?, ?, ?)
-                            """,
-                            (
-                                entry_id,
-                                m["media_type"],
-                                m["url"],
-                                m.get("caption", ""),
-                                m.get("caption_mk", ""),
-                                Path(m["url"]).name,
-                                now,
-                            ),
-                        )
-            else:
-                # Backfill Macedonian translations for existing seeded entries
-                for item in SEED_ENTRIES:
+            now = utc_now_iso()
+            existing_titles = {
+                row["title"] for row in conn.execute("SELECT title FROM entries").fetchall()
+            }
+            for item in SEED_ENTRIES:
+                if item["title"] not in existing_titles:
+                    _insert_seed_entry(conn, item, now)
+                    existing_titles.add(item["title"])
+
+            # Backfill Macedonian translations for existing seeded entries
+            for item in SEED_ENTRIES:
+                conn.execute(
+                    """
+                    UPDATE entries
+                    SET title_mk = COALESCE(NULLIF(title_mk, ''), ?),
+                        village_mk = COALESCE(NULLIF(village_mk, ''), ?),
+                        era_mk = COALESCE(NULLIF(era_mk, ''), ?),
+                        description_mk = COALESCE(NULLIF(description_mk, ''), ?),
+                        past_note_mk = COALESCE(NULLIF(past_note_mk, ''), ?),
+                        contributor_name_mk = COALESCE(NULLIF(contributor_name_mk, ''), ?)
+                    WHERE title = ?
+                    """,
+                    (
+                        item.get("title_mk", ""),
+                        item.get("village_mk", ""),
+                        item.get("era_mk", ""),
+                        item.get("description_mk", ""),
+                        item.get("past_note_mk", ""),
+                        item.get("contributor_name_mk", ""),
+                        item["title"],
+                    ),
+                )
+                for m in item.get("media", []):
                     conn.execute(
                         """
-                        UPDATE entries
-                        SET title_mk = COALESCE(NULLIF(title_mk, ''), ?),
-                            village_mk = COALESCE(NULLIF(village_mk, ''), ?),
-                            era_mk = COALESCE(NULLIF(era_mk, ''), ?),
-                            description_mk = COALESCE(NULLIF(description_mk, ''), ?),
-                            past_note_mk = COALESCE(NULLIF(past_note_mk, ''), ?),
-                            contributor_name_mk = COALESCE(NULLIF(contributor_name_mk, ''), ?)
-                        WHERE title = ?
+                        UPDATE media_items
+                        SET caption_mk = COALESCE(NULLIF(caption_mk, ''), ?)
+                        WHERE url = ? AND caption = ?
                         """,
-                        (
-                            item.get("title_mk", ""),
-                            item.get("village_mk", ""),
-                            item.get("era_mk", ""),
-                            item.get("description_mk", ""),
-                            item.get("past_note_mk", ""),
-                            item.get("contributor_name_mk", ""),
-                            item["title"],
-                        ),
+                        (m.get("caption_mk", ""), m["url"], m.get("caption", "")),
                     )
-                    for m in item.get("media", []):
-                        conn.execute(
-                            """
-                            UPDATE media_items
-                            SET caption_mk = COALESCE(NULLIF(caption_mk, ''), ?)
-                            WHERE url = ? AND caption = ?
-                            """,
-                            (m.get("caption_mk", ""), m["url"], m.get("caption", "")),
-                        )
+
+        # Fill missing script counterparts for entries/additions created before
+        # automatic transliteration was available. This is idempotent.
+        backfill_bilingual_rows(conn, "entries", "id", ENTRY_BILINGUAL_FIELDS)
+        backfill_bilingual_rows(
+            conn, "contributions", "id", ADDITION_BILINGUAL_FIELDS
+        )
+        repair_bilingual_defaults(conn)
         conn.commit()
 
 
@@ -690,10 +1196,11 @@ def create_entry(
     uploaded_media: list[dict[str, str]],
 ) -> dict[str, Any]:
     """Validate and insert a new heritage submission in 'pending' moderation state."""
-    title = str(payload.get("title", "")).strip()
-    village = str(payload.get("village", "")).strip()
+    texts = bilingual_values(payload, ENTRY_BILINGUAL_FIELDS)
+    title = texts["title"].strip()
+    village = texts["village"].strip()
     region = str(payload.get("region", "")).strip()
-    description = str(payload.get("description", "")).strip()
+    description = texts["description"].strip()
     if not title or not village or not region or not description:
         raise ValueError("Title, village, region, and description are required.")
 
@@ -706,48 +1213,66 @@ def create_entry(
     if not (40.5 <= lat <= 42.6 and 20.2 <= lng <= 23.2):
         raise ValueError("Coordinates must fall within Macedonia (lat 40.5–42.6, lng 20.2–23.2).")
 
-    era = str(payload.get("era", "")).strip() or "Undated"
+    raw_era = str(payload.get("era", "") or "").strip()
+    if raw_era:
+        era, era_mk = bilingual_text(raw_era)
+    else:
+        era, era_mk = "Undated", "Недатирано"
     category = str(payload.get("category", "other")).strip() or "other"
-    past_note = str(payload.get("past_note", "")).strip()
-    contributor_name = str(payload.get("contributor_name", "")).strip() or "Community Contributor"
+    past_note = texts["past_note"].strip()
+    raw_contributor = str(payload.get("contributor_name", "") or "").strip()
+    if raw_contributor:
+        contributor_name, contributor_name_mk = bilingual_text(raw_contributor)
+    else:
+        contributor_name, contributor_name_mk = "Community Contributor", "Член на заедницата"
     now = utc_now_iso()
 
     with _db_conn(db_path) as conn:
         cur = conn.execute(
             """
             INSERT INTO entries (
-                title, village, region, lat, lng, era, category,
-                description, past_note, contributor_name, status,
-                moderator_note, created_at, moderated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', '', ?, NULL)
+                title, title_mk, village, village_mk, region, lat, lng,
+                era, era_mk, category, description, description_mk,
+                past_note, past_note_mk, contributor_name, contributor_name_mk,
+                status, moderator_note, created_at, moderated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', '', ?, NULL)
             """,
             (
                 title,
+                texts["title_mk"].strip(),
                 village,
+                texts["village_mk"].strip(),
                 region,
                 lat,
                 lng,
                 era,
+                era_mk,
                 category,
                 description,
+                texts["description_mk"].strip(),
                 past_note,
+                texts["past_note_mk"].strip(),
                 contributor_name,
+                contributor_name_mk,
                 now,
             ),
         )
         entry_id = cur.lastrowid
         for m in uploaded_media:
+            caption, caption_mk = media_caption_values(m.get("caption", ""), m.get("caption_mk", ""))
             conn.execute(
                 """
                 INSERT INTO media_items (
-                    entry_id, media_type, url, caption, original_name, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?)
+                    entry_id, media_type, url, caption, caption_mk,
+                    original_name, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     entry_id,
                     m["media_type"],
                     m["url"],
-                    m.get("caption", ""),
+                    caption,
+                    caption_mk,
                     m.get("original_name", ""),
                     now,
                 ),
@@ -851,13 +1376,19 @@ def create_addition(
     uploaded_media: list[dict[str, str]],
 ) -> dict[str, Any]:
     """Attach additional community memory/media to an existing pin in 'pending' state."""
-    note = str(payload.get("note", "")).strip()
-    past_note = str(payload.get("past_note", "")).strip()
+    texts = bilingual_values(payload, ADDITION_BILINGUAL_FIELDS)
+    note = texts["note"].strip()
+    past_note = texts["past_note"].strip()
     if not note and not past_note and not uploaded_media:
         raise ValueError("Please add a note or attach at least one photo, audio, or video.")
 
-    era = str(payload.get("era", "")).strip()
-    contributor_name = str(payload.get("contributor_name", "")).strip() or "Community Contributor"
+    raw_era = str(payload.get("era", "") or "").strip()
+    era, era_mk = bilingual_text(raw_era) if raw_era else ("", "")
+    raw_contributor = str(payload.get("contributor_name", "") or "").strip()
+    if raw_contributor:
+        contributor_name, contributor_name_mk = bilingual_text(raw_contributor)
+    else:
+        contributor_name, contributor_name_mk = "Community Contributor", "Член на заедницата"
     now = utc_now_iso()
 
     with _db_conn(db_path) as conn:
@@ -868,26 +1399,41 @@ def create_addition(
         cur = conn.execute(
             """
             INSERT INTO contributions (
-                entry_id, contributor_name, era, note, past_note,
+                entry_id, contributor_name, contributor_name_mk, era, era_mk,
+                note, note_mk, past_note, past_note_mk,
                 status, moderator_note, created_at, moderated_at
-            ) VALUES (?, ?, ?, ?, ?, 'pending', '', ?, NULL)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', '', ?, NULL)
             """,
-            (entry_id, contributor_name, era, note, past_note, now),
+            (
+                entry_id,
+                contributor_name,
+                contributor_name_mk,
+                era,
+                era_mk,
+                note,
+                texts["note_mk"].strip(),
+                past_note,
+                texts["past_note_mk"].strip(),
+                now,
+            ),
         )
         contrib_id = cur.lastrowid
         for m in uploaded_media:
+            caption, caption_mk = media_caption_values(m.get("caption", ""), m.get("caption_mk", ""))
             conn.execute(
                 """
                 INSERT INTO media_items (
-                    entry_id, contribution_id, media_type, url, caption, original_name, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                    entry_id, contribution_id, media_type, url, caption, caption_mk,
+                    original_name, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     entry_id,
                     contrib_id,
                     m["media_type"],
                     m["url"],
-                    m.get("caption", ""),
+                    caption,
+                    caption_mk,
                     m.get("original_name", ""),
                     now,
                 ),

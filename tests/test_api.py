@@ -71,11 +71,11 @@ class AmanetApiTests(unittest.TestCase):
     def test_seeded_entries_and_filters(self) -> None:
         status, stats = self._get_json("/api/stats")
         self.assertEqual(status, 200)
-        self.assertEqual(stats["counts"]["approved"], 6)
+        self.assertEqual(stats["counts"]["approved"], 10)
         self.assertEqual(stats["counts"]["pending"], 2)
 
         _, approved = self._get_json("/api/entries?status=approved")
-        self.assertEqual(len(approved["entries"]), 6)
+        self.assertEqual(len(approved["entries"]), 10)
 
         _, fountains = self._get_json("/api/entries?status=approved&category=fountains")
         self.assertEqual(len(fountains["entries"]), 1)
@@ -88,11 +88,26 @@ class AmanetApiTests(unittest.TestCase):
         from urllib.parse import quote
 
         _, mk_search = self._get_json(f"/api/entries?status=approved&q={quote('Вевчани')}")
-        self.assertEqual(len(mk_search["entries"]), 1)
-        self.assertEqual(mk_search["entries"][0]["village_mk"], "Вевчани")
-        self.assertTrue(mk_search["entries"][0]["title_mk"])
-        self.assertTrue(mk_search["entries"][0]["description_mk"])
-        self.assertTrue(mk_search["entries"][0]["media"][0]["caption_mk"])
+        self.assertEqual(len(mk_search["entries"]), 3)
+        self.assertEqual(
+            {e["category"] for e in mk_search["entries"]},
+            {"fountains", "crafts", "audio_oral"},
+        )
+        fountain = next(
+            e for e in mk_search["entries"] if e["category"] == "fountains"
+        )
+        self.assertEqual(fountain["village_mk"], "Вевчани")
+        self.assertTrue(fountain["title_mk"])
+        self.assertTrue(fountain["description_mk"])
+        self.assertTrue(fountain["media"][0]["caption_mk"])
+
+    def test_seed_backfill_does_not_duplicate_entries(self) -> None:
+        from server import init_db
+
+        init_db(self.db_path, seed=True)
+        _, stats = self._get_json("/api/stats")
+        self.assertEqual(stats["counts"]["approved"], 10)
+        self.assertEqual(stats["counts"]["pending"], 2)
 
     def test_multipart_upload_and_moderation_flow(self) -> None:
         fake_svg = b'<svg xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="5" r="4"/></svg>'
@@ -187,6 +202,54 @@ class AmanetApiTests(unittest.TestCase):
             self.assertEqual(media_resp.status, 200)
             self.assertEqual(media_resp.read(), jpeg_bytes)
 
+        # Cyrillic submissions are stored with a Latin counterpart so the
+        # English interface can show the same memory without losing the original.
+        from server import contains_cyrillic
+
+        self.assertEqual(created["title"], "Blatec stara cheshma")
+        self.assertEqual(created["title_mk"], "Блатец стара чешма")
+        self.assertEqual(created["village"], "Blatec")
+        self.assertEqual(created["village_mk"], "Блатец")
+        self.assertFalse(contains_cyrillic(created["description"]))
+        self.assertEqual(created["description_mk"], "Слика од селото во далечната година")
+        self.assertEqual(created["contributor_name"], "Andrej")
+        self.assertEqual(created["contributor_name_mk"], "Андреј")
+        # File names stay readable instead of being transliterated.
+        self.assertEqual(created["media"][0]["caption"], "blatec1.jpg")
+        self.assertEqual(created["media"][0]["caption_mk"], "blatec1.jpg")
+
+    def test_latin_submission_gets_cyrillic_transliteration(self) -> None:
+        req = Request(
+            f"{self.base_url}/api/entries",
+            data=json.dumps(
+                {
+                    "title": "Kratovo Old Bridge",
+                    "village": "Kratovo",
+                    "region": "northeast",
+                    "lat": 42.0783,
+                    "lng": 22.1808,
+                    "era": "1890s",
+                    "category": "architecture",
+                    "description": "Stone bridge built by local masons.",
+                    "contributor_name": "Nikola",
+                }
+            ).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req) as resp:
+            self.assertEqual(resp.status, 201)
+            created = json.loads(resp.read().decode("utf-8"))["entry"]
+
+        self.assertEqual(created["title"], "Kratovo Old Bridge")
+        self.assertTrue(created["title_mk"])
+        self.assertTrue(created["description_mk"])
+        self.assertTrue(created["contributor_name_mk"])
+        from server import contains_cyrillic
+
+        self.assertTrue(contains_cyrillic(created["title_mk"]))
+        self.assertFalse(contains_cyrillic(created["title"]))
+
     def test_add_info_to_existing_pin_and_moderate(self) -> None:
         _, entries_resp = self._get_json("/api/entries?status=approved")
         target_pin = entries_resp["entries"][0]
@@ -217,6 +280,13 @@ class AmanetApiTests(unittest.TestCase):
 
         self.assertEqual(created_add["status"], "pending")
         self.assertEqual(len(created_add["media"]), 1)
+        self.assertEqual(created_add["contributor_name"], "Marija Stojanovska")
+        self.assertEqual(created_add["contributor_name_mk"], "Марија Стојановска")
+        self.assertTrue(created_add["note"].startswith("Mojot dedo"))
+        self.assertEqual(
+            created_add["note_mk"],
+            "Мојот дедо раскажуваше дека овде се собирале за Водици.",
+        )
 
         _, stats_mid = self._get_json("/api/stats")
         self.assertEqual(stats_mid["counts"]["pending"], pending_before + 1)
@@ -237,7 +307,11 @@ class AmanetApiTests(unittest.TestCase):
 
         _, pin_after = self._get_json(f"/api/entries/{entry_id}")
         self.assertEqual(len(pin_after["entry"]["additions"]), 1)
-        self.assertEqual(pin_after["entry"]["additions"][0]["contributor_name"], "Марија Стојановска")
+        self.assertEqual(pin_after["entry"]["additions"][0]["contributor_name"], "Marija Stojanovska")
+        self.assertEqual(
+            pin_after["entry"]["additions"][0]["contributor_name_mk"],
+            "Марија Стојановска",
+        )
         self.assertEqual(len(pin_after["entry"]["additions"][0]["media"]), 1)
 
     def test_rejects_coordinates_outside_macedonia(self) -> None:

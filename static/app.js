@@ -9,6 +9,8 @@
     en: {
       pageTitle: "Amanet — Cultural Heritage Map of Macedonia",
       subtitle: "Living Cultural Heritage Map of Macedonia",
+      langToggleEN: "ENG",
+      langToggleMK: "MK",
       searchPlaceholder: "Search village, fountain, family, story...",
       modQueue: "Moderator Queue",
       shareHeritage: "Share Heritage",
@@ -105,6 +107,8 @@
     mk: {
       pageTitle: "Аманет — Карта на културното наследство на Македонија",
       subtitle: "Жива карта на културното наследство на Македонија",
+      langToggleEN: "ENG",
+      langToggleMK: "MK",
       searchPlaceholder: "Пребарај село, чешма, семејство, приказна...",
       modQueue: "Модерација",
       shareHeritage: "Сподели спомен",
@@ -368,7 +372,8 @@
       const val = t(key);
       if (val) el.setAttribute("placeholder", val);
     });
-    els.langToggleBtn.textContent = state.lang === "en" ? "МК" : "EN";
+    const langText = state.lang === "en" ? t("langToggleMK") : t("langToggleEN");
+    els.langToggleBtn.innerHTML = `<span data-i18n="langToggle">Lang:</span> <span class="lang-label">${langText}</span>`;
 
     populateVillageControls();
     renderFilterChips();
@@ -605,19 +610,22 @@
         ? `<p class="muted">${escapeHtml(t("noAdditionsYet"))}</p>`
         : additions
             .map((a) => {
-              const contributor = a.contributor_name || t("communityFallback");
+              const contributor = entryField(a, "contributor_name") || t("communityFallback");
+              const era = entryField(a, "era");
+              const note = entryField(a, "note");
+              const pastNote = entryField(a, "past_note");
               return `
                 <div class="addition-card">
                   <div class="addition-card-meta">
                     <strong>${escapeHtml(contributor)}</strong>
-                    ${a.era ? `<span class="pill pill-era">${escapeHtml(a.era)}</span>` : ""}
+                    ${era ? `<span class="pill pill-era">${escapeHtml(era)}</span>` : ""}
                   </div>
-                  ${a.note ? `<p style="margin:4px 0 8px;">${escapeHtml(a.note)}</p>` : ""}
+                  ${note ? `<p style="margin:4px 0 8px;">${escapeHtml(note)}</p>` : ""}
                   ${
-                    a.past_note
+                    pastNote
                       ? `<div class="past-callout">
                           <strong>${escapeHtml(t("pastHeading"))}</strong>
-                          <div>${escapeHtml(a.past_note)}</div>
+                          <div>${escapeHtml(pastNote)}</div>
                         </div>`
                       : ""
                   }
@@ -666,8 +674,8 @@
         items.push({
           ...m,
           storyTitle,
-          era: a.era || eraText,
-          contributor: a.contributor_name || t("communityFallback"),
+          era: entryField(a, "era") || eraText,
+          contributor: entryField(a, "contributor_name") || t("communityFallback"),
         });
       });
     });
@@ -814,29 +822,31 @@
                           : t("additionBadgePlural")
                       )}
                       ${entry.additions
-                        .map(
-                          (a) =>
-                            `<div class="addition-card" style="margin-top:6px;">
+                        .map((a) => {
+                          const era = entryField(a, "era");
+                          const note = entryField(a, "note");
+                          const pastNote = entryField(a, "past_note");
+                          return `<div class="addition-card" style="margin-top:6px;">
                               <div class="addition-card-meta">
                                 <strong>${escapeHtml(
-                                  a.contributor_name || t("communityFallback")
+                                  entryField(a, "contributor_name") || t("communityFallback")
                                 )}</strong>
                                 ${
-                                  a.era
-                                    ? `<span class="pill pill-era">${escapeHtml(a.era)}</span>`
+                                  era
+                                    ? `<span class="pill pill-era">${escapeHtml(era)}</span>`
                                     : ""
                                 }
                               </div>
-                              ${a.note ? `<p style="margin:4px 0;">${escapeHtml(a.note)}</p>` : ""}
+                              ${note ? `<p style="margin:4px 0;">${escapeHtml(note)}</p>` : ""}
                               ${
-                                a.past_note
+                                pastNote
                                   ? `<p class="muted"><strong>${escapeHtml(
                                       t("pastNoteLabel")
-                                    )}</strong> ${escapeHtml(a.past_note)}</p>`
+                                    )}</strong> ${escapeHtml(pastNote)}</p>`
                                   : ""
                               }
-                            </div>`
-                        )
+                            </div>`;
+                        })
                         .join("")}
                     </div>`
                   : ""
@@ -1084,7 +1094,7 @@
             <span class="amanet-location-count">${entryCount}</span>
           </div>`,
         });
-        const marker = L.marker([loc.lat, loc.lng], { icon: locIcon });
+        const marker = L.marker([loc.lat, loc.lng], { icon: locIcon, title: vName });
         marker.bindTooltip(
           `${vName} • ${entryCount} (${catCount} ${
             catCount === 1 ? "category" : "categories"
@@ -1099,12 +1109,19 @@
       return;
     }
 
-    // Zoomed in: one pin representing each category at that location
+    // Zoomed in: one pin representing each category at that location. The
+    // pins are fanned out in screen space (not geographic degrees) so they
+    // keep the same comfortable spacing at every zoom level.
+    const projectPoint = (latlng) => state.leafletMap.project(latlng, zoom);
+    const unprojectPoint = (point) => state.leafletMap.unproject(point, zoom);
+
     locationGroups.forEach((loc) => {
       const reg = getRegionMeta(loc.region);
       const vName = villageLabel(loc.village, { village_mk: loc.village_mk });
       const catIds = Object.keys(loc.byCategory);
       const totalCats = catIds.length;
+      const centerPoint = projectPoint([loc.lat, loc.lng]);
+      const radiusPx = totalCats > 1 ? Math.max(44, 26 + totalCats * 4) : 0;
 
       catIds.forEach((catId, idx) => {
         const catEntries = loc.byCategory[catId];
@@ -1114,10 +1131,14 @@
         let pinLat = avgLat;
         let pinLng = avgLng;
         if (totalCats > 1) {
-          const angle = (2 * Math.PI * idx) / totalCats;
-          const radius = 0.0045;
-          pinLat = loc.lat + radius * Math.sin(angle);
-          pinLng = loc.lng + radius * Math.cos(angle);
+          const angle = (2 * Math.PI * idx) / totalCats - Math.PI / 2;
+          const pinPoint = L.point(
+            centerPoint.x + radiusPx * Math.cos(angle),
+            centerPoint.y + radiusPx * Math.sin(angle)
+          );
+          const pinLatLng = unprojectPoint(pinPoint);
+          pinLat = pinLatLng.lat;
+          pinLng = pinLatLng.lng;
         }
 
         const iconChar = CATEGORY_ICONS[catId] || "📍";
@@ -1126,15 +1147,35 @@
             ? `<span class="amanet-pin-badge">${catEntries.length}</span>`
             : "";
 
+        const mediaTotals = { image: 0, audio: 0, video: 0 };
+        catEntries.forEach((entry) => {
+          collectEntryMedia(entry).forEach((m) => {
+            if (mediaTotals[m.media_type] !== undefined) mediaTotals[m.media_type] += 1;
+          });
+        });
+        const mediaSummary = [
+          mediaTotals.image ? `📷 ${mediaTotals.image}` : "",
+          mediaTotals.audio ? `🎙️ ${mediaTotals.audio}` : "",
+          mediaTotals.video ? `🎬 ${mediaTotals.video}` : "",
+        ]
+          .filter(Boolean)
+          .join(" • ");
+        const storyWord = catEntries.length === 1 ? t("countSingle") : t("countPlural");
+
         const markerIcon = L.divIcon({
           className: "",
           iconSize: [34, 34],
           iconAnchor: [17, 34],
           html: `<div class="amanet-pin" style="background:${reg.color}"><span>${iconChar}</span>${badgeHtml}</div>`,
         });
-        const marker = L.marker([pinLat, pinLng], { icon: markerIcon });
+        const marker = L.marker([pinLat, pinLng], {
+          icon: markerIcon,
+          title: `${vName} — ${categoryLabel(catId)}`,
+        });
         marker.bindTooltip(
-          `${vName} • ${categoryLabel(catId)} (${catEntries.length})`,
+          `${vName} • ${categoryLabel(catId)} — ${catEntries.length} ${storyWord}${
+            mediaSummary ? ` • ${mediaSummary}` : ""
+          }`,
           { direction: "top" }
         );
         marker.on("click", () => openCategoryDetail(loc, catId));
@@ -1286,7 +1327,10 @@
         const vName = villageLabel(add.entry_village, { village_mk: add.entry_village_mk });
         const parentTitle =
           state.lang === "mk" && add.entry_title_mk ? add.entry_title_mk : add.entry_title;
-        const contributorText = add.contributor_name || t("communityFallback");
+        const contributorText = entryField(add, "contributor_name") || t("communityFallback");
+        const additionEra = entryField(add, "era");
+        const additionNote = entryField(add, "note");
+        const additionPastNote = entryField(add, "past_note");
 
         return `
           <div class="mod-card" data-mod-kind="addition" data-mod-id="${add.id}">
@@ -1299,19 +1343,19 @@
                   <span class="pill">${escapeHtml(vName)}</span>
                   <span class="pill">${escapeHtml(regionLabel(reg))}</span>
                   <span class="pill">${escapeHtml(statusLabel(add.status))}</span>
-                  ${add.era ? `<span class="pill pill-era">${escapeHtml(add.era)}</span>` : ""}
+                  ${additionEra ? `<span class="pill pill-era">${escapeHtml(additionEra)}</span>` : ""}
                 </div>
                 <p class="muted" style="margin-top:6px;">${escapeHtml(t("byLabel"))} ${escapeHtml(
                   contributorText
                 )}</p>
               </div>
             </div>
-            ${add.note ? `<p style="margin:10px 0 8px;">${escapeHtml(add.note)}</p>` : ""}
+            ${additionNote ? `<p style="margin:10px 0 8px;">${escapeHtml(additionNote)}</p>` : ""}
             ${
-              add.past_note
+              additionPastNote
                 ? `<p class="muted" style="margin-bottom:8px;"><strong>${escapeHtml(
                     t("pastNoteLabel")
-                  )}</strong> ${escapeHtml(add.past_note)}</p>`
+                  )}</strong> ${escapeHtml(additionPastNote)}</p>`
                 : ""
             }
             ${renderMediaGallery(add.media)}

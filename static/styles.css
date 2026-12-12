@@ -50,6 +50,125 @@ body {
   flex-wrap: wrap;
 }
 
+.topbar .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar .brand-motif {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--crimson), #c2410c);
+  color: #fff6e5;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  box-shadow: 0 3px 10px rgba(159, 42, 43, 0.3);
+}
+
+.topbar .search-wrap {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.topbar .search-wrap input {
+  width: 100%;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
+.topbar .search-wrap input:focus {
+  outline: 2px solid rgba(159, 42, 43, 0.25);
+  border-color: var(--crimson);
+}
+
+.topbar .topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Language toggle improvements */
+.topbar .lang-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+/* Focus state for language button */
+.topbar .btn-ghost:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+/* Filter strip */
+.filter-strip {
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  min-width: 96px;
+}
+
+.chip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--crimson);
+}
+
+.chip.active {
+  background: var(--crimson);
+  color: #fff;
+  border-color: var(--crimson);
+}
+
+.chip-count {
+  opacity: 0.78;
+  font-size: 0.75rem;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -437,6 +556,14 @@ body {
   border: 2px solid #fffdf8;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
   position: relative;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.leaflet-marker-icon:hover .amanet-pin,
+.leaflet-marker-icon:focus .amanet-pin {
+  transform: rotate(-45deg) scale(1.1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
 }
 
 .amanet-pin span {

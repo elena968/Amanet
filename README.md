@@ -4,6 +4,7 @@ A local interactive prototype for preserving and exploring cultural heritage acr
 
 ## Features in This Prototype
 - **Interactive Map of North Macedonia**: Built with Leaflet + marker clustering (plus an automatic offline SVG map fallback), covering all 8 regions and quick-jump village coordinates.
+- **Zoom-Aware Category Pins**: One pin per location at the overview; zoom in and the location splits into one pin per heritage category, and each category pin opens all of its photos, audio, video, and stories.
 - **Rich Heritage Entries**: Photos, audio recordings, and videos paired with historical descriptions and *"How it looked in the past"* notes.
 - **Community Submissions**: Click anywhere on the map (or select a village) to pin a location and upload images, audio, or video files.
 - **Moderator Approval Queue**: Every new submission enters a `pending` queue so moderators can review media and descriptions before approving them onto the public map.
