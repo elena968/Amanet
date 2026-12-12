@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#f2eadb"/>
+  <rect x="16" y="16" width="608" height="368" fill="none" stroke="#6b4f35" stroke-width="2"/>
+  <!-- Crater hills -->
+  <path d="M16 250 Q160 140 320 220 Q480 130 624 235 L624 384 L16 384 Z" fill="#d3c2a4"/>
+  <!-- Medieval stone tower -->
+  <rect x="465" y="110" width="65" height="145" fill="#82705b" stroke="#45392c" stroke-width="2"/>
+  <polygon points="460,110 497,75 535,110" fill="#733329"/>
+  <!-- Stone arch bridge -->
+  <path d="M80 260 Q310 175 540 260 L540 310 L430 310 A110 75 0 0 0 210 310 L80 310 Z" fill="#7a6a58" stroke="#3e3328" stroke-width="3"/>
+  <path d="M60 325 Q320 305 580 325" stroke="#5b8fa8" stroke-width="12" fill="none" opacity="0.7"/>
+  <text x="320" y="54" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#463524">КРАТОВО • РАДИН МОСТ (1898)</text>
+  <text x="320" y="362" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#6b5239">Volcanic Gorge Stone Bridge &amp; Medieval Tower Skyline</text>
+</svg>

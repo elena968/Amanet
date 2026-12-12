@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#f5ede0"/>
+  <rect x="16" y="16" width="608" height="368" fill="none" stroke="#8c6844" stroke-width="2"/>
+  <!-- Clock tower Saat Kula -->
+  <rect x="280" y="95" width="80" height="215" fill="#8e7d6a" stroke="#42372c" stroke-width="2"/>
+  <polygon points="274,95 320,55 366,95" fill="#5e4632"/>
+  <circle cx="320" cy="145" r="24" fill="#faf4e8" stroke="#42372c" stroke-width="3"/>
+  <line x1="320" y1="145" x2="320" y2="129" stroke="#2d231a" stroke-width="3"/>
+  <line x1="320" y1="145" x2="334" y2="145" stroke="#2d231a" stroke-width="2"/>
+  <!-- Guild houses -->
+  <rect x="95" y="195" width="160" height="115" fill="#d8b989" stroke="#5c4732" stroke-width="2"/>
+  <rect x="385" y="205" width="160" height="105" fill="#c99c74" stroke="#5c4732" stroke-width="2"/>
+  <rect x="120" y="220" width="32" height="45" fill="#5c4732"/>
+  <rect x="185" y="220" width="32" height="45" fill="#5c4732"/>
+  <rect x="415" y="228" width="32" height="42" fill="#5c4732"/>
+  <rect x="480" y="228" width="32" height="42" fill="#5c4732"/>
+  <text x="320" y="45" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#463524">БИТОЛА • СААТ КУЛА (1932)</text>
+  <text x="320" y="358" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#6b5239">Sirok Sokak Guild Quarter &amp; Old Clock Tower</text>
+</svg>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amanet — Cultural Heritage Map of Macedonia</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+    crossorigin=""
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-motif" aria-hidden="true">❖</div>
+      <div>
+        <h1 class="brand-title">АМАНЕТ <span id="brandLatin" class="brand-latin">/ AMANET</span></h1>
+        <p class="brand-subtitle" data-i18n="subtitle">
+          Living Cultural Heritage Map of Macedonia
+        </p>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="Search village, fountain, family, story..."
+        data-i18n-placeholder="searchPlaceholder"
+      />
+    </div>
+
+    <div class="topbar-actions">
+      <button id="langToggleBtn" class="btn btn-ghost" type="button" title="Switch language">
+        MK / EN
+      </button>
+      <button id="moderatorBtn" class="btn btn-outline" type="button">
+        <span data-i18n="modQueue">Moderator Queue</span>
+        <span id="pendingBadge" class="badge">0</span>
+      </button>
+      <button id="openSubmitBtn" class="btn btn-primary" type="button">
+        <span>+</span>
+        <span data-i18n="shareHeritage">Share Heritage</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="filter-strip" aria-label="Filters">
+    <div class="filter-group">
+      <span class="filter-label" data-i18n="regionsLabel">Regions:</span>
+      <div id="regionChips" class="chip-row"></div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label" data-i18n="categoriesLabel">Heritage Type:</span>
+      <div id="categoryChips" class="chip-row"></div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <h2 id="feedHeading" data-i18n="publishedStories">Published Heritage</h2>
+          <p id="feedCount" class="muted">Loading entries...</p>
+        </div>
+        <select id="quickVillageSelect" aria-label="Jump to village">
+          <option value="">Jump to village...</option>
+        </select>
+      </div>
+      <div id="storyList" class="story-list"></div>
+    </aside>
+
+    <section class="map-stage">
+      <div id="pickBanner" class="pick-banner hidden">
+        <span data-i18n="pickBannerText">
+          Click anywhere on the map of Macedonia to set the heritage location pin.
+        </span>
+        <button id="cancelPickBtn" class="btn btn-small btn-outline" type="button" data-i18n="cancel">Cancel</button>
+      </div>
+      <div id="zoomModePill" class="zoom-mode-pill"></div>
+      <div id="map" class="map-canvas" role="region" aria-label="Interactive map of Macedonia"></div>
+      <div id="offlineMapNotice" class="offline-notice hidden" data-i18n="offlineNotice">
+        Offline fallback map active (external map tiles unreachable).
+      </div>
+    </section>
+  </main>
+
+  <!-- Heritage Detail Modal -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-backdrop" data-close="detailModal"></div>
+    <div class="modal-card modal-wide">
+      <button class="modal-close" type="button" data-close="detailModal" aria-label="Close">✕</button>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Add Info to Existing Pin Modal -->
+  <div id="addInfoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="addInfoHeading">
+    <div class="modal-backdrop" data-close="addInfoModal"></div>
+    <div class="modal-card modal-wide">
+      <button class="modal-close" type="button" data-close="addInfoModal" aria-label="Close">✕</button>
+      <h2 id="addInfoHeading" class="modal-heading" data-i18n="addInfoTitle">
+        Add More Info &amp; Media to Pin
+      </h2>
+      <p id="addInfoTargetLabel" class="muted modal-lead"></p>
+
+      <form id="addInfoForm" class="heritage-form">
+        <input id="addInfoEntryId" type="hidden" name="entry_id" />
+        <div class="form-grid">
+          <label class="field">
+            <span data-i18n="fieldContributor">Your Name</span>
+            <input
+              name="contributor_name"
+              type="text"
+              placeholder="e.g., Elena Petrovska"
+              data-i18n-placeholder="placeholderContributor"
+            />
+          </label>
+          <label class="field">
+            <span data-i18n="fieldEra">Era / Decade</span>
+            <input
+              name="era"
+              type="text"
+              placeholder="e.g., 1920s, c. 1895, 1950s"
+              data-i18n-placeholder="placeholderEra"
+            />
+          </label>
+        </div>
+
+        <label class="field">
+          <span data-i18n="addInfoNoteLabel">Additional Story or Information *</span>
+          <textarea
+            name="note"
+            rows="4"
+            placeholder="Share family memories, historical context, or details about this place..."
+            data-i18n-placeholder="placeholderAddNote"
+          ></textarea>
+        </label>
+
+        <label class="field">
+          <span data-i18n="fieldPastNote">How It Looked in the Past (Optional)</span>
+          <textarea
+            name="past_note"
+            rows="2"
+            placeholder="What changed over the decades? Materials, old names, surrounding houses..."
+            data-i18n-placeholder="placeholderPastNote"
+          ></textarea>
+        </label>
+
+        <div class="upload-box">
+          <label class="upload-label" for="addMediaFilesInput">
+            <strong>📷 🎙️ 🎬 <span data-i18n="uploadMedia">Attach Photos, Audio, or Video</span></strong>
+            <span class="muted" data-i18n="uploadHint">JPG, PNG, WEBP, SVG, MP3, WAV, OGG, MP4, WEBM (up to 60 MB total)</span>
+          </label>
+          <input
+            id="addMediaFilesInput"
+            name="files"
+            type="file"
+            multiple
+            accept="image/*,audio/*,video/*"
+          />
+          <div id="addFilePreviewList" class="file-preview-list"></div>
+        </div>
+
+        <div id="addInfoFeedback" class="form-feedback hidden"></div>
+
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" data-close="addInfoModal" data-i18n="cancel">Cancel</button>
+          <button id="addInfoSubmitBtn" class="btn btn-primary" type="submit" data-i18n="submitForReview">
+            Submit for Moderation
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Submit Heritage Modal -->
+  <div id="submitModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="submitHeading">
+    <div class="modal-backdrop" data-close="submitModal"></div>
+    <div class="modal-card modal-wide">
+      <button class="modal-close" type="button" data-close="submitModal" aria-label="Close">✕</button>
+      <h2 id="submitHeading" class="modal-heading" data-i18n="submitTitle">
+        Share a Cultural Heritage Memory
+      </h2>
+      <p class="muted modal-lead" data-i18n="submitLead">
+        Upload historical photos, audio stories, or videos of your village, old family, or local landmark. Submissions go to the Moderator Queue before publishing.
+      </p>
+
+      <form id="submitForm" class="heritage-form">
+        <div class="form-grid">
+          <label class="field">
+            <span data-i18n="fieldTitle">Title *</span>
+            <input
+              name="title"
+              type="text"
+              required
+              placeholder="e.g., Old Stone Fountain of Dolna Maala"
+              data-i18n-placeholder="placeholderTitle"
+            />
+          </label>
+
+          <label class="field">
+            <span data-i18n="fieldCategory">Category *</span>
+            <select id="submitCategory" name="category" required></select>
+          </label>
+
+          <label class="field">
+            <span data-i18n="fieldRegion">Region *</span>
+            <select id="submitRegion" name="region" required></select>
+          </label>
+
+          <label class="field">
+            <span data-i18n="fieldVillage">Village / City *</span>
+            <input
+              id="submitVillage"
+              name="village"
+              type="text"
+              list="villageSuggestions"
+              required
+              placeholder="e.g., Vevchani, Galichnik, Krushevo"
+              data-i18n-placeholder="placeholderVillage"
+            />
+            <datalist id="villageSuggestions"></datalist>
+          </label>
+
+          <label class="field">
+            <span data-i18n="fieldEra">Era / Decade</span>
+            <input
+              name="era"
+              type="text"
+              placeholder="e.g., 1920s, c. 1895, 1950s"
+              data-i18n-placeholder="placeholderEra"
+            />
+          </label>
+
+          <label class="field">
+            <span data-i18n="fieldContributor">Your Name</span>
+            <input
+              name="contributor_name"
+              type="text"
+              placeholder="e.g., Elena Petrovska"
+              data-i18n-placeholder="placeholderContributor"
+            />
+          </label>
+        </div>
+
+        <div class="coord-row">
+          <label class="field">
+            <span data-i18n="fieldLat">Latitude *</span>
+            <input id="submitLat" name="lat" type="number" step="0.0001" required value="41.6086" />
+          </label>
+          <label class="field">
+            <span data-i18n="fieldLng">Longitude *</span>
+            <input id="submitLng" name="lng" type="number" step="0.0001" required value="21.7453" />
+          </label>
+          <button id="pickOnMapBtn" class="btn btn-outline coord-btn" type="button">
+            📍 <span data-i18n="pickOnMap">Pick on Map</span>
+          </button>
+        </div>
+
+        <label class="field">
+          <span data-i18n="fieldDescription">History &amp; Story *</span>
+          <textarea
+            name="description"
+            rows="4"
+            required
+            placeholder="Describe the history behind this place, family, or tradition..."
+            data-i18n-placeholder="placeholderDescription"
+          ></textarea>
+        </label>
+
+        <label class="field">
+          <span data-i18n="fieldPastNote">How It Looked in the Past (Optional)</span>
+          <textarea
+            name="past_note"
+            rows="2"
+            placeholder="What changed over the decades? Materials, old names, surrounding houses..."
+            data-i18n-placeholder="placeholderPastNote"
+          ></textarea>
+        </label>
+
+        <div class="upload-box">
+          <label class="upload-label" for="mediaFilesInput">
+            <strong>📷 🎙️ 🎬 <span data-i18n="uploadMedia">Attach Photos, Audio, or Video</span></strong>
+            <span class="muted" data-i18n="uploadHint">JPG, PNG, WEBP, SVG, MP3, WAV, OGG, MP4, WEBM (up to 60 MB total)</span>
+          </label>
+          <input
+            id="mediaFilesInput"
+            name="files"
+            type="file"
+            multiple
+            accept="image/*,audio/*,video/*"
+          />
+          <div id="filePreviewList" class="file-preview-list"></div>
+        </div>
+
+        <div id="submitFeedback" class="form-feedback hidden"></div>
+
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" data-close="submitModal" data-i18n="cancel">Cancel</button>
+          <button id="submitBtn" class="btn btn-primary" type="submit" data-i18n="submitForReview">
+            Submit for Moderation
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Moderator Queue Drawer / Modal -->
+  <div id="modModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modHeading">
+    <div class="modal-backdrop" data-close="modModal"></div>
+    <div class="modal-card modal-wide">
+      <button class="modal-close" type="button" data-close="modModal" aria-label="Close">✕</button>
+      <div class="mod-header">
+        <div>
+          <h2 id="modHeading" class="modal-heading" data-i18n="modHeading">
+            Moderator Review Queue
+          </h2>
+          <p class="muted" data-i18n="modLead">
+            Verify cultural heritage submissions before they appear publicly on the map.
+          </p>
+        </div>
+        <div class="mod-tabs" role="tablist">
+          <button class="mod-tab active" data-mod-status="pending" type="button" data-i18n="tabPending">Pending</button>
+          <button class="mod-tab" data-mod-status="approved" type="button" data-i18n="tabApproved">Approved</button>
+          <button class="mod-tab" data-mod-status="rejected" type="button" data-i18n="tabRejected">Rejected</button>
+        </div>
+      </div>
+      <div id="modList" class="mod-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script src="/static/macedonia-regions.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

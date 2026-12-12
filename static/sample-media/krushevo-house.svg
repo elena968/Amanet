@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#f4ead9"/>
+  <rect x="16" y="16" width="608" height="368" fill="none" stroke="#9f2a2b" stroke-width="2"/>
+  <!-- Krushevo house -->
+  <rect x="190" y="165" width="260" height="145" fill="#faf3e3" stroke="#5a4533" stroke-width="2"/>
+  <rect x="175" y="115" width="290" height="60" fill="#5885a2" stroke="#395568" stroke-width="2"/>
+  <polygon points="155,118 320,65 485,118" fill="#9f2a2b" stroke="#5b1516" stroke-width="2"/>
+  <!-- Windows & doorway -->
+  <rect x="215" y="130" width="38" height="32" fill="#f6e7c8" stroke="#395568" stroke-width="2"/>
+  <rect x="301" y="130" width="38" height="32" fill="#f6e7c8" stroke="#395568" stroke-width="2"/>
+  <rect x="387" y="130" width="38" height="32" fill="#f6e7c8" stroke="#395568" stroke-width="2"/>
+  <rect x="295" y="230" width="50" height="80" fill="#6b4428"/>
+  <!-- Embroidery motif band -->
+  <path d="M120 330 L140 315 L160 330 L180 315 L200 330 L220 315 L240 330" fill="none" stroke="#9f2a2b" stroke-width="3"/>
+  <path d="M400 330 L420 315 L440 330 L460 315 L480 330 L500 315 L520 330" fill="none" stroke="#9f2a2b" stroke-width="3"/>
+  <text x="320" y="48" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#4a3122">КРУШЕВО • ТРАДИЦИОНАЛНА КУЌА</text>
+  <text x="320" y="362" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#6b5239">Painted Mountain Architecture &amp; Wool Loom Heritage</text>
+</svg>
