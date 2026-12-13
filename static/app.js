@@ -12,9 +12,13 @@
       searchPlaceholder: "Search village, fountain, family, story...",
       modQueue: "Moderator Queue",
       shareHeritage: "Share Heritage",
-      regionsLabel: "Regions:",
       categoriesLabel: "Heritage Type:",
       publishedStories: "Published Heritage",
+      heritageSuffix: "Heritage",
+      villagesLabel: "villages",
+      regionLegendTitle: "Regions of Macedonia",
+      clearFilters: "Clear filters",
+      storyOpen: "Open story",
       jumpToVillage: "Jump to village...",
       pickBannerText: "Click anywhere on the map of Macedonia to set the heritage location pin.",
       offlineNotice: "Offline fallback map active (external map tiles unreachable).",
@@ -163,9 +167,13 @@
       searchPlaceholder: "Пребарај село, чешма, семејство, приказна...",
       modQueue: "Модерација",
       shareHeritage: "Сподели спомен",
-      regionsLabel: "Региони:",
       categoriesLabel: "Категорија:",
       publishedStories: "Објавени записи",
+      heritageSuffix: "регион",
+      villagesLabel: "села",
+      regionLegendTitle: "Региони на Македонија",
+      clearFilters: "Исчисти филтри",
+      storyOpen: "Отвори приказна",
       jumpToVillage: "Избери село...",
       pickBannerText: "Кликнете на картата на Македонија за да ја означите локацијата.",
       offlineNotice: "Активна е резервна офлајн карта (мапите од интернет не се достапни).",
@@ -345,9 +353,18 @@
     moderatorBtn: document.getElementById("moderatorBtn"),
     pendingBadge: document.getElementById("pendingBadge"),
     openSubmitBtn: document.getElementById("openSubmitBtn"),
-    regionChips: document.getElementById("regionChips"),
     categoryChips: document.getElementById("categoryChips"),
+    feedHeading: document.getElementById("feedHeading"),
     feedCount: document.getElementById("feedCount"),
+    clearFiltersBtn: document.getElementById("clearFiltersBtn"),
+    regionSpotlight: document.getElementById("regionSpotlight"),
+    regionSpotlightDot: document.getElementById("regionSpotlightDot"),
+    regionSpotlightName: document.getElementById("regionSpotlightName"),
+    regionSpotlightBlurb: document.getElementById("regionSpotlightBlurb"),
+    regionSpotlightVillages: document.getElementById("regionSpotlightVillages"),
+    regionLegend: document.getElementById("regionLegend"),
+    regionLegendToggle: document.getElementById("regionLegendToggle"),
+    regionLegendBody: document.getElementById("regionLegendBody"),
     quickVillageSelect: document.getElementById("quickVillageSelect"),
     storyList: document.getElementById("storyList"),
     pickBanner: document.getElementById("pickBanner"),
@@ -357,6 +374,8 @@
     offlineMapNotice: document.getElementById("offlineMapNotice"),
     detailModal: document.getElementById("detailModal"),
     detailBody: document.getElementById("detailBody"),
+    modModal: document.getElementById("modModal"),
+    modList: document.getElementById("modList"),
     addInfoModal: document.getElementById("addInfoModal"),
     addInfoForm: document.getElementById("addInfoForm"),
     addInfoEntryId: document.getElementById("addInfoEntryId"),
@@ -408,8 +427,6 @@
     submitEraMk: document.getElementById("submitEraMk"),
     submitDescriptionMk: document.getElementById("submitDescriptionMk"),
     submitPastNoteMk: document.getElementById("submitPastNoteMk"),
-    modModal: document.getElementById("modModal"),
-    modList: document.getElementById("modList"),
     toast: document.getElementById("toast"),
   };
 
@@ -520,7 +537,7 @@
     renderStories();
     renderMapMarkers();
 
-    if (!els.modModal.classList.contains("hidden")) {
+    if (els.modModal && !els.modModal.classList.contains("hidden")) {
       loadModeratorList();
     }
   }
@@ -962,7 +979,9 @@
   async function loadStats() {
     const data = await fetchJson("/api/stats");
     state.stats = data;
-    els.pendingBadge.textContent = String(data.counts.pending || 0);
+    if (els.pendingBadge) {
+      els.pendingBadge.textContent = String(data.counts.pending || 0);
+    }
   }
 
   async function loadEntries() {
@@ -1002,30 +1021,123 @@
     renderFilterChips();
   }
 
-  function renderFilterChips() {
-    const allRegionsLabel = t("allRegions");
+  function hasActiveFilters() {
+    return (
+      state.region !== "all" ||
+      state.category !== "all" ||
+      Boolean(state.query.trim())
+    );
+  }
+
+  function updateFeedChrome() {
+    const reg = state.region === "all" ? null : getRegionMeta(state.region);
+    if (els.feedHeading) {
+      els.feedHeading.textContent = reg
+        ? `${regionLabel(reg)} ${t("heritageSuffix")}`
+        : t("publishedStories");
+    }
+
+    const visibleVillages = new Set(
+      state.entries
+        .map((entry) => String(entry.village || "").trim().toLowerCase())
+        .filter(Boolean)
+    );
+    const n = state.entries.length;
+    const parts = [`${n} ${n === 1 ? t("countSingle") : t("countPlural")}`];
+    if (visibleVillages.size) {
+      parts.push(`${visibleVillages.size} ${t("villagesLabel")}`);
+    }
+    if (els.feedCount) els.feedCount.textContent = parts.join(" • ");
+    if (els.clearFiltersBtn) {
+      els.clearFiltersBtn.classList.toggle("hidden", !hasActiveFilters());
+    }
+    renderRegionSpotlight();
+  }
+
+  function renderRegionSpotlight() {
+    if (!els.regionSpotlight) return;
+    if (state.region === "all") {
+      els.regionSpotlight.classList.add("hidden");
+      return;
+    }
+    const reg = getRegionMeta(state.region);
+    const blurb = state.lang === "mk" ? reg.blurbMk || "" : reg.blurbEn || "";
+    els.regionSpotlight.classList.remove("hidden");
+    els.regionSpotlight.style.setProperty("--region-color", reg.color);
+    if (els.regionSpotlightDot) els.regionSpotlightDot.style.background = reg.color;
+    if (els.regionSpotlightName) els.regionSpotlightName.textContent = regionLabel(reg);
+    if (els.regionSpotlightBlurb) els.regionSpotlightBlurb.textContent = blurb;
+    if (els.regionSpotlightVillages) {
+      els.regionSpotlightVillages.innerHTML = (reg.villages || [])
+        .map((v) => {
+          const vName = state.lang === "mk" ? v.nameMk || v.name : v.name;
+          return `<button class="village-jump" type="button" data-lat="${v.lat}" data-lng="${v.lng}" title="${escapeHtml(
+            t("jumpToVillage")
+          )}">${escapeHtml(vName)}</button>`;
+        })
+        .join("");
+    }
+  }
+
+  function renderRegionLegend() {
+    if (!els.regionLegendBody) return;
     const totalApproved = state.stats.counts.approved || 0;
+    const allButton = `
+      <button class="region-legend-item ${state.region === "all" ? "active" : ""}" data-region="all" type="button" aria-pressed="${
+        state.region === "all"
+      }">
+        <span class="region-legend-dot region-legend-dot-all" aria-hidden="true">✦</span>
+        <span class="region-legend-name">${escapeHtml(t("allRegions"))}</span>
+        <span class="region-legend-count">${totalApproved}</span>
+      </button>`;
+    const regionButtons = window.AMANET_REGIONS.map((r) => {
+      const cnt = state.stats.by_region[r.id] || 0;
+      const active = state.region === r.id;
+      return `<button class="region-legend-item ${active ? "active" : ""}" data-region="${r.id}" type="button" aria-pressed="${active}">
+        <span class="region-legend-dot" style="background:${r.color}" aria-hidden="true"></span>
+        <span class="region-legend-name">${escapeHtml(regionLabel(r))}</span>
+        <span class="region-legend-count">${cnt}</span>
+      </button>`;
+    });
+    els.regionLegendBody.innerHTML = [allButton, ...regionButtons].join("");
+  }
 
-    const regionButtons = [
-      `<button class="chip ${state.region === "all" ? "active" : ""}" data-region="all" type="button">
-        ${escapeHtml(allRegionsLabel)} <span class="chip-count">(${totalApproved})</span>
-      </button>`,
-      ...window.AMANET_REGIONS.map((r) => {
-        const cnt = state.stats.by_region[r.id] || 0;
-        return `<button class="chip ${state.region === r.id ? "active" : ""}" data-region="${r.id}" type="button">
-          ${escapeHtml(regionLabel(r))} <span class="chip-count">(${cnt})</span>
-        </button>`;
-      }),
-    ];
-    els.regionChips.innerHTML = regionButtons.join("");
-
+  function renderFilterChips() {
     els.categoryChips.innerHTML = window.AMANET_CATEGORIES.map((c) => {
       const label = state.lang === "mk" ? c.labelMk : c.labelEn;
       const icon = CATEGORY_ICONS[c.id] || "";
-      return `<button class="chip ${state.category === c.id ? "active" : ""}" data-category="${c.id}" type="button">
+      const active = state.category === c.id;
+      return `<button class="chip ${active ? "active" : ""}" data-category="${c.id}" type="button" aria-pressed="${active}">
         ${c.id !== "all" ? icon + " " : ""}${escapeHtml(label)}
       </button>`;
     }).join("");
+
+    renderRegionLegend();
+    updateFeedChrome();
+  }
+
+  function selectRegion(regionId) {
+    state.region = regionId;
+    if (regionId !== "all" && state.leafletMap && !state.usingFallbackMap) {
+      state.leafletMap.flyTo(getRegionMeta(regionId).center, 9, { duration: 0.6 });
+    } else if (regionId === "all" && state.leafletMap && !state.usingFallbackMap) {
+      state.leafletMap.flyTo(MACEDONIA_CENTER, 8, { duration: 0.6 });
+    }
+    renderFilterChips();
+    loadEntries();
+  }
+
+  function clearFilters() {
+    state.region = "all";
+    state.category = "all";
+    state.query = "";
+    if (els.searchInput) els.searchInput.value = "";
+    if (els.quickVillageSelect) els.quickVillageSelect.value = "";
+    if (state.leafletMap && !state.usingFallbackMap) {
+      state.leafletMap.flyTo(MACEDONIA_CENTER, 8, { duration: 0.6 });
+    }
+    renderFilterChips();
+    loadEntries();
   }
 
   function populateVillageControls() {
@@ -1079,13 +1191,28 @@
   }
 
   function renderStories() {
+    updateFeedChrome();
     const n = state.entries.length;
-    els.feedCount.textContent = `${n} ${n === 1 ? t("countSingle") : t("countPlural")}`;
 
     if (n === 0) {
+      const actions = [];
+      if (hasActiveFilters()) {
+        actions.push(
+          `<button class="btn btn-outline btn-small" type="button" data-clear-filters>${escapeHtml(
+            t("clearFilters")
+          )}</button>`
+        );
+      }
+      actions.push(
+        `<button class="btn btn-primary btn-small" type="button" data-open-submit>+ ${escapeHtml(
+          t("shareHeritage")
+        )}</button>`
+      );
       els.storyList.innerHTML = `
-        <div class="muted" style="padding: 20px; text-align: center;">
-          ${escapeHtml(t("emptyStories"))}
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">🧭</div>
+          <p class="muted">${escapeHtml(t("emptyStories"))}</p>
+          <div class="empty-actions">${actions.join("")}</div>
         </div>
       `;
       return;
@@ -1098,6 +1225,8 @@
         const descText = entryField(entry, "description");
         const eraText = entryField(entry, "era");
         const vName = villageLabel(entry.village, entry);
+        const contributorText =
+          entryField(entry, "contributor_name") || t("communityFallback");
 
         const firstImage =
           (entry.media || []).find((m) => m.media_type === "image") ||
@@ -1107,7 +1236,7 @@
         const icon = CATEGORY_ICONS[entry.category] || "📍";
         const thumbHtml = firstImage
           ? `<img src="${escapeHtml(firstImage.url)}" alt="${escapeHtml(titleText)}" loading="lazy" />`
-          : `<span>${icon}</span>`;
+          : `<span class="story-thumb-icon">${icon}</span>`;
         const allMedia = [
           ...(entry.media || []),
           ...(entry.additions || []).flatMap((a) => a.media || []),
@@ -1123,18 +1252,34 @@
           : "";
 
         return `
-          <article class="story-card" data-entry-id="${entry.id}">
-            <div class="story-thumb">${thumbHtml}</div>
-            <div>
+          <article
+            class="story-card"
+            data-entry-id="${entry.id}"
+            role="button"
+            tabindex="0"
+            aria-label="${escapeHtml(`${titleText} — ${t("storyOpen")}`)}"
+          >
+            <div class="story-thumb">
+              ${thumbHtml}
+              <span class="story-thumb-badge" title="${escapeHtml(categoryLabel(entry.category))}" aria-hidden="true">${icon}</span>
+            </div>
+            <div class="story-card-body">
               <div class="story-meta">
                 <span class="pill">${escapeHtml(vName)}</span>
-                <span class="pill">${escapeHtml(regionLabel(reg))}</span>
+                <span class="pill pill-region">
+                  <span class="region-dot" style="background:${reg.color}" aria-hidden="true"></span>
+                  ${escapeHtml(regionLabel(reg))}
+                </span>
                 ${eraText ? `<span class="pill pill-era">${escapeHtml(eraText)}</span>` : ""}
                 ${addBadge}
               </div>
               <h3>${escapeHtml(titleText)}</h3>
               <p class="story-excerpt">${escapeHtml(descText)}</p>
-              ${mediaTags ? `<div class="media-tags">${mediaTags}</div>` : ""}
+              <div class="story-footer">
+                <span class="story-contributor">${escapeHtml(t("byLabel"))} ${escapeHtml(contributorText)}</span>
+                <span class="story-media">${mediaTags}</span>
+                <span class="story-open" aria-hidden="true">${escapeHtml(t("storyOpen"))} →</span>
+              </div>
             </div>
           </article>
         `;
@@ -1967,16 +2112,7 @@
   function wireEvents() {
     if (els.brandHomeBtn) {
       els.brandHomeBtn.addEventListener("click", () => {
-        state.region = "all";
-        state.category = "all";
-        state.query = "";
-        els.searchInput.value = "";
-        if (els.quickVillageSelect) els.quickVillageSelect.value = "";
-        renderFilterChips();
-        if (state.leafletMap && !state.usingFallbackMap) {
-          state.leafletMap.flyTo(MACEDONIA_CENTER, 8, { duration: 0.6 });
-        }
-        loadEntries();
+        clearFilters();
       });
     }
 
@@ -2004,19 +2140,37 @@
       });
     }
 
-    els.regionChips.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-region]");
-      if (!btn) return;
-      state.region = btn.getAttribute("data-region");
-      if (state.region !== "all" && state.leafletMap && !state.usingFallbackMap) {
-        const reg = getRegionMeta(state.region);
-        state.leafletMap.flyTo(reg.center, 9, { duration: 0.6 });
-      } else if (state.region === "all" && state.leafletMap && !state.usingFallbackMap) {
-        state.leafletMap.flyTo(MACEDONIA_CENTER, 8, { duration: 0.6 });
-      }
-      renderFilterChips();
-      loadEntries();
-    });
+    if (els.regionLegendBody) {
+      els.regionLegendBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-region]");
+        if (!btn) return;
+        selectRegion(btn.getAttribute("data-region"));
+      });
+    }
+
+    if (els.regionLegendToggle) {
+      els.regionLegendToggle.addEventListener("click", () => {
+        const expanded = els.regionLegendToggle.getAttribute("aria-expanded") === "true";
+        els.regionLegendToggle.setAttribute("aria-expanded", String(!expanded));
+        if (els.regionLegend) els.regionLegend.classList.toggle("collapsed", expanded);
+      });
+    }
+
+    if (els.clearFiltersBtn) {
+      els.clearFiltersBtn.addEventListener("click", clearFilters);
+    }
+
+    if (els.regionSpotlightVillages) {
+      els.regionSpotlightVillages.addEventListener("click", (e) => {
+        const btn = e.target.closest(".village-jump");
+        if (!btn) return;
+        const lat = Number(btn.getAttribute("data-lat"));
+        const lng = Number(btn.getAttribute("data-lng"));
+        if (state.leafletMap && !state.usingFallbackMap) {
+          state.leafletMap.flyTo([lat, lng], 12, { duration: 0.7 });
+        }
+      });
+    }
 
     els.categoryChips.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-category]");
@@ -2033,17 +2187,32 @@
       if (state.leafletMap && !state.usingFallbackMap) {
         state.leafletMap.flyTo([Number(latStr), Number(lngStr)], 12, { duration: 0.7 });
       }
-      state.region = regId;
-      renderFilterChips();
-      loadEntries();
+      selectRegion(regId);
     });
 
     els.storyList.addEventListener("click", (e) => {
+      if (e.target.closest("[data-clear-filters]")) {
+        clearFilters();
+        return;
+      }
+      if (e.target.closest("[data-open-submit]")) {
+        els.submitFeedback.classList.add("hidden");
+        openModal("submitModal");
+        return;
+      }
       const card = e.target.closest("[data-entry-id]");
       if (!card) return;
       const id = Number(card.getAttribute("data-entry-id"));
       const entry = state.entries.find((item) => item.id === id);
       if (entry) focusOnEntry(entry);
+    });
+
+    els.storyList.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const card = e.target.closest("[data-entry-id]");
+      if (!card || e.target !== card) return;
+      e.preventDefault();
+      card.click();
     });
 
     document.addEventListener("click", (e) => {
@@ -2120,7 +2289,6 @@
       e.preventDefault();
       els.submitFeedback.classList.add("hidden");
       const direct = !els.submitPublishNow || els.submitPublishNow.checked;
-      const originalLabel = direct ? t("savePublishBtn") : t("submitForReview");
       els.submitBtn.disabled = true;
       els.submitBtn.textContent = t("submittingBtn");
 
@@ -2196,7 +2364,6 @@
       els.addInfoFeedback.classList.add("hidden");
       const entryId = els.addInfoEntryId.value;
       const direct = !els.addPublishNow || els.addPublishNow.checked;
-      const originalLabel = direct ? t("savePublishBtn") : t("submitForReview");
       els.addInfoSubmitBtn.disabled = true;
       els.addInfoSubmitBtn.textContent = t("submittingBtn");
 

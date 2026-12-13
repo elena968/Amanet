@@ -65,10 +65,6 @@
 
   <section class="filter-strip" aria-label="Filters">
     <div class="filter-group">
-      <span class="filter-label" data-i18n="regionsLabel">Regions:</span>
-      <div id="regionChips" class="chip-row"></div>
-    </div>
-    <div class="filter-group">
       <span class="filter-label" data-i18n="categoriesLabel">Heritage Type:</span>
       <div id="categoryChips" class="chip-row"></div>
     </div>
@@ -80,10 +76,21 @@
         <div>
           <h2 id="feedHeading" data-i18n="publishedStories">Published Heritage</h2>
           <p id="feedCount" class="muted">Loading entries...</p>
+          <button id="clearFiltersBtn" class="link-btn hidden" type="button" data-i18n="clearFilters">
+            Clear filters
+          </button>
         </div>
         <select id="quickVillageSelect" aria-label="Jump to village">
           <option value="">Jump to village...</option>
         </select>
+      </div>
+      <div id="regionSpotlight" class="region-spotlight hidden">
+        <span id="regionSpotlightDot" class="region-spotlight-dot" aria-hidden="true"></span>
+        <div class="region-spotlight-copy">
+          <strong id="regionSpotlightName"></strong>
+          <p id="regionSpotlightBlurb" class="muted"></p>
+          <div id="regionSpotlightVillages" class="spotlight-villages"></div>
+        </div>
       </div>
       <div id="storyList" class="story-list"></div>
     </aside>
@@ -100,6 +107,22 @@
       <div id="offlineMapNotice" class="offline-notice hidden" data-i18n="offlineNotice">
         Offline fallback map active (external map tiles unreachable).
       </div>
+      <aside id="regionLegend" class="region-legend" aria-label="Regions of Macedonia">
+        <button
+          id="regionLegendToggle"
+          class="region-legend-head"
+          type="button"
+          aria-expanded="true"
+          aria-controls="regionLegendBody"
+        >
+          <span class="region-legend-title">
+            <span aria-hidden="true">🗺️</span>
+            <span data-i18n="regionLegendTitle">Regions of Macedonia</span>
+          </span>
+          <span class="region-legend-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div id="regionLegendBody" class="region-legend-body"></div>
+      </aside>
     </section>
   </main>
 
